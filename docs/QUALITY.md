@@ -256,6 +256,31 @@ default) on a private loopback port, and compared it with
   after snapping to multiples of 32; ideogram46 0.1.0 accepts references up
   to 2048 pixels per side and 2048x2048 pixels in total: resize it first").
 
+## Install from the published commit
+
+The release's code commit (`988fb7950788330e7185120fa648b437bb0ca697`, the
+benchmarked commit; the release commit adds only Markdown and benchmark
+files) was installed twice with Gufo 0.44.0 (`6162ae2`, extension API
+0.3.122):
+
+- By URL into an empty extension store:
+  `gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@988fb7950788330e7185120fa648b437bb0ca697`
+  exited 0; `gufo extension list` shows `ideogram46 0.1.0 [installed, ready]`
+  and `gufo diagnose --section extensions` shows the provider available. The
+  installed tree digest is
+  `sha256:1ac849fab6a96cc1ea15cb217b06792714f42f057fa255bbd76061ac8a1b0747`.
+  One GPU job (`ideogram46-url-smoke-20261223T000340Z`, no other job on
+  either lane) then ran the G13 check against `gufo serve image` from that
+  store: the 1024x1024 case-B image was byte-identical to the parity
+  driver's (max abs diff 0), the repeat identical, all nine bad requests
+  400 with a 200 after each, and the server exited 0 (first request 40.9 s,
+  second 33.8 s; peak GTT 34.65 GiB).
+- From a clean clone of the same commit with no network (`unshare -rn` in
+  front of `gufo`, a network namespace with no interface up) into another
+  empty store: exited 0, `[installed, ready]`, provider available, the same
+  digest, and the clone had no new or ignored files afterwards. The install
+  downloads nothing.
+
 ## Edits (G12)
 
 G12 compares one edit (case D) with the official pipeline's edit of the same

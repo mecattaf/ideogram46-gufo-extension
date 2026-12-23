@@ -60,6 +60,10 @@ must pass after any manifest change.
    table; the edit point with `tools/edit_bench.py`, filed with
    `model-bench.py record --input`; `docs/benchmarks.json` must pass the
    registry's `tools/registry.py benchmarks docs/benchmarks.json ideogram46 <version>`.
+   Before the first run the file must already declare the image profile's
+   three suites (`single-request`, `loading`, `memory`) with `todo` results:
+   model-bench records `memory` first and refuses to write a file in which a
+   required suite is missing.
 
 ## Cutting the release
 

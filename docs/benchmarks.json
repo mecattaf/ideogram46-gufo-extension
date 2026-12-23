@@ -1,26 +1,463 @@
 {
- "schema": "gufo-benchmarks/2",
- "model": {
-  "id": "ideogram-4.6-dev",
-  "name": "Ideogram 4.6 dev (ideogram46 extension)",
-  "short": "Ideogram 4.6",
-  "category": "image",
-  "class": "studio",
-  "summary": "Ideogram 4.6 dev text-to-image and edits through `gufo serve image` and the ideogram46 extension: the Qwen3-VL language model as text encoder (13 hidden-state taps), a 34-block DiT with fused head_dim-256 flash attention, the 12-step Euler schedule and the VAE, official BF16 weights.",
-  "format": "Official BF16 safetensors",
-  "variants": {
-   "default": {
-    "label": "Ideogram 4.6 dev"
-   }
-  }
- },
- "hosts": {},
- "engines": {
-  "gufo": {
-   "name": "Gufo",
-   "role": "subject"
-  }
- },
- "runs": {},
- "suites": []
+  "schema": "gufo-benchmarks/2",
+  "model": {
+    "id": "ideogram-4.6-dev",
+    "name": "Ideogram 4.6 dev (ideogram46 extension)",
+    "short": "Ideogram 4.6",
+    "category": "image",
+    "class": "studio",
+    "summary": "Ideogram 4.6 dev text-to-image and edits through `gufo serve image` and the ideogram46 extension: the Qwen3-VL language model as text encoder (13 hidden-state taps), a 34-block DiT with fused head_dim-256 flash attention, the 12-step Euler schedule and the VAE, official BF16 weights.",
+    "format": "Official BF16 safetensors",
+    "variants": {
+      "default": {
+        "label": "Ideogram 4.6 dev"
+      }
+    }
+  },
+  "hosts": {
+    "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 16.2.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 40,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.4.0-rc6",
+      "memoryTotalBytes": 134303920128,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.1.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject"
+    }
+  },
+  "runs": {
+    "gufo-2026-12-23-6162ae2b-memory": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "49105",
+        "image",
+        "--model",
+        "ideogram-4.6-dev",
+        "--served-model-name",
+        "bench"
+      ],
+      "notes": [
+        "prompt '{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}', seed 42, 12 steps, one image per request over HTTP; 1 warm-up then 3 timed per size",
+        "peak of the server's anonymous and shared resident memory plus the device-global memory in use over the value before the server started, sampled every 100 ms during the request; file-backed pages (mapped weights) are left out, and host memory the device also maps may be counted twice"
+      ],
+      "date": "2026-12-23",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "ideogram46",
+        "version": "0.1.0",
+        "revision": "988fb7950788330e7185120fa648b437bb0ca697"
+      }
+    },
+    "gufo-2026-12-23-6162ae2b-single-request": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "49105",
+        "image",
+        "--model",
+        "ideogram-4.6-dev",
+        "--served-model-name",
+        "bench"
+      ],
+      "notes": [
+        "prompt '{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}', seed 42, 12 steps, one image per request over HTTP; 1 warm-up then 3 timed per size",
+        "stage times from the server's request log line; total is client wall time"
+      ],
+      "date": "2026-12-23",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "ideogram46",
+        "version": "0.1.0",
+        "revision": "988fb7950788330e7185120fa648b437bb0ca697"
+      }
+    },
+    "gufo-2026-12-23-6162ae2b-loading": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "build": "nix-release",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "44811",
+        "image",
+        "--model",
+        "ideogram-4.6-dev",
+        "--served-model-name",
+        "bench"
+      ],
+      "notes": [
+        "file cache dropped before each launch; readiness = HTTP 200 on /ready"
+      ],
+      "date": "2026-12-23",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "ideogram46",
+        "version": "0.1.0",
+        "revision": "988fb7950788330e7185120fa648b437bb0ca697"
+      }
+    },
+    "gufo-2026-12-23-6162ae2b-edit-one-reference": {
+      "engine": "gufo",
+      "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+      "dirty": false,
+      "command": [
+        "gufo",
+        "serve",
+        "image",
+        "--model",
+        "model",
+        "--served-model-name",
+        "bench"
+      ],
+      "notes": [
+        "edit of fixture case D (one 1024x1024 PNG reference, its instruction caption, seed 11, 12 steps) over HTTP to /v1/images/edits; 1 warm-up then 3 timed, one at a time (tools/edit_bench.py)",
+        "stage times from the server's request log line; total is client wall time"
+      ],
+      "date": "2026-12-23",
+      "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+      "extension": {
+        "name": "ideogram46",
+        "version": "0.1.0",
+        "revision": "988fb7950788330e7185120fa648b437bb0ca697"
+      }
+    }
+  },
+  "suites": [
+    {
+      "id": "single-request",
+      "title": "Text-to-image",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "task",
+        "width",
+        "height",
+        "steps"
+      ],
+      "metrics": [
+        "prompt_encode_s",
+        "denoise_s",
+        "vae_s",
+        "wall_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Generation",
+            "width": 512,
+            "height": 512,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 8.457535,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.118525,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 8.14461,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 0.156609,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-single-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Generation",
+            "width": 1024,
+            "height": 1024,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 35.928301,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.119203,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 34.8742,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 0.86059,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-single-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Generation",
+            "width": 1344,
+            "height": 1344,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 71.285654,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.117554,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 68.9962,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 2.07309,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-single-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Generation",
+            "width": 1664,
+            "height": 928,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 57.798294,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.118744,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 55.9963,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 1.59194,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-single-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Generation",
+            "width": 928,
+            "height": 1664,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 57.939756,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.117764,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 56.0353,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 1.69293,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-single-request"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "task": "Edit, one reference",
+            "width": 1024,
+            "height": 1024,
+            "steps": 12
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 47.146,
+              "digits": 2
+            },
+            "prompt_encode_s": {
+              "value": 0.7313999999999999,
+              "digits": 3
+            },
+            "denoise_s": {
+              "value": 45.461,
+              "digits": 3
+            },
+            "vae_s": {
+              "value": 0.858774,
+              "digits": 3
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-edit-one-reference"
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading time",
+      "fixed": {},
+      "axes": [
+        "model_variant"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "description": "HTTP readiness with the model files evicted from the page cache, weights on local NVMe; components load on the first request.",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "measured",
+          "metrics": {
+            "load_ready_s": {
+              "value": 0.20392,
+              "digits": 2
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-loading"
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memory by output size",
+      "fixed": {},
+      "axes": [
+        "width",
+        "height"
+      ],
+      "metrics": [
+        "peak_resident_bytes"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "width": 512,
+            "height": 512
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 35346333696
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-memory"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "width": 1024,
+            "height": 1024
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 37430915072
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-memory"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "width": 1344,
+            "height": 1344
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 39424348160
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-memory"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "width": 1664,
+            "height": 928
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 38757453824
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-memory"
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "width": 928,
+            "height": 1664
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 38757453824
+            }
+          },
+          "run": "gufo-2026-12-23-6162ae2b-memory"
+        }
+      ]
+    }
+  ]
 }

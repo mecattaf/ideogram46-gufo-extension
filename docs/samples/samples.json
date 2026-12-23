@@ -1,0 +1,70 @@
+{
+  "schema": "gufo-benchmark-samples/1",
+  "samples": [
+    {
+      "id": "image-default-1024x1024",
+      "kind": "image",
+      "variant": "default",
+      "title": "1024 × 1024",
+      "image": "image-default-1024x1024.webp",
+      "width": 1024,
+      "height": 1024,
+      "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
+      "seed": 42,
+      "steps": 12,
+      "wall_s": 35.928301
+    },
+    {
+      "id": "image-default-1344x1344",
+      "kind": "image",
+      "variant": "default",
+      "title": "1344 × 1344",
+      "image": "image-default-1344x1344.webp",
+      "width": 1344,
+      "height": 1344,
+      "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
+      "seed": 42,
+      "steps": 12,
+      "wall_s": 71.285654
+    },
+    {
+      "id": "image-default-1664x928",
+      "kind": "image",
+      "variant": "default",
+      "title": "1664 × 928",
+      "image": "image-default-1664x928.webp",
+      "width": 1664,
+      "height": 928,
+      "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
+      "seed": 42,
+      "steps": 12,
+      "wall_s": 57.798294
+    },
+    {
+      "id": "image-default-512x512",
+      "kind": "image",
+      "variant": "default",
+      "title": "512 × 512",
+      "image": "image-default-512x512.webp",
+      "width": 512,
+      "height": 512,
+      "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
+      "seed": 42,
+      "steps": 12,
+      "wall_s": 8.457535
+    },
+    {
+      "id": "image-default-928x1664",
+      "kind": "image",
+      "variant": "default",
+      "title": "928 × 1664",
+      "image": "image-default-928x1664.webp",
+      "width": 928,
+      "height": 1664,
+      "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
+      "seed": 42,
+      "steps": 12,
+      "wall_s": 57.939756
+    }
+  ]
+}

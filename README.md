@@ -179,15 +179,29 @@ local NVMe disk, fused attention, 12 steps:
 | Size | First request in a process | Later requests |
 | --- | --- | --- |
 | 1024x1024 | 41.0 s (prompt 3.2 s with the encoder upload, denoise 36.7 s with the DiT upload, VAE 1.2 s) | 33.6 s (prompt 0.07 s, denoise 32.7 s, VAE 0.86 s); 35.3 s through `gufo serve image` |
-| 1664x928 | 80.7 s (prompt 4.0 s, denoise 74.8 s, VAE 1.9 s) | not measured |
+| 1664x928 | 80.7 s (prompt 4.0 s, denoise 74.8 s, VAE 1.9 s) | 57.8 s (prompt 0.12 s, denoise 56.0 s, VAE 1.6 s) |
 | Edit, one 1024x1024 reference, 1024x1024 output | 54.3 s (prompt 4.4 s with the VAE encoder's upload, denoise 49.1 s, VAE 0.9 s) | 47.0 s (prompt 0.7 s, denoise 45.4 s, VAE 0.9 s) |
 
 With `--ideogram46-attention generic` the denoise at 1024x1024 takes 60 to
 67 s. Peak GPU-visible memory (GTT): 35.7 GiB at 1664x928, 34.5 to 34.7 GiB
 at 1024x1024 and 42.0 GiB at 2048x2048 (in the VAE decode); the process itself
 uses 0.7 GiB of RAM. Resident weights are 31.5 GiB (text encoder 14.1 GiB,
-DiT, VAE decoder). [docs/BENCHMARKS.md](docs/BENCHMARKS.md) has the
-benchmark tables.
+DiT, VAE decoder).
+
+Gufo's model-bench (the edit row with `tools/edit_bench.py`, filed with
+model-bench), through `gufo serve image` with the module installed from
+this repository, median of three requests after a warm-up
+([docs/BENCHMARKS.md](docs/BENCHMARKS.md) has the tables, memory and
+settings):
+
+| Request | Total | Denoise |
+| --- | ---: | ---: |
+| Generation 512x512 | 8.46 s | 8.14 s |
+| Generation 1024x1024 | 35.93 s | 34.87 s |
+| Generation 1344x1344 | 71.29 s | 69.00 s |
+| Generation 1664x928 | 57.80 s | 56.00 s |
+| Generation 928x1664 | 57.94 s | 56.04 s |
+| Edit, one 1024x1024 reference, 1024x1024 output | 47.15 s | 45.46 s |
 
 ## Quality
 
