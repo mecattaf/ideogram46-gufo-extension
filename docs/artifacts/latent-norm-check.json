@@ -1,0 +1,18 @@
+{
+ "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+ "bn_keys": [
+  "bn.num_batches_tracked",
+  "bn.running_mean",
+  "bn.running_var"
+ ],
+ "dtype_mean": "torch.float32",
+ "dtype_var": "torch.float32",
+ "count": 128,
+ "shift_max_abs_diff": 0.0,
+ "shift_equal_float32": true,
+ "scale_max_abs_diff": 3.782565127785631e-08,
+ "scale_max_rel_diff": 2.410635398153567e-08,
+ "eps": 0.0001,
+ "layout": "(patch_row, patch_col, channel), channel fastest, period 32",
+ "pass": true
+}

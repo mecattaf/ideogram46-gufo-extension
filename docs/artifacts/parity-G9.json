@@ -1,0 +1,136 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G9",
+ "stage": "VAE decode",
+ "what": "decode of the reference final latent (sample.z.00) vs the reference image",
+ "mode": "parity",
+ "evidence": "measured",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "commit": "792468797f045b93e108be7a0fa7e50ac9d5d4c2",
+ "tag": "integrate-base",
+ "kit_out": "ideogram46-ladder-stages-20261222T221848Z",
+ "command": "ideogram46_parity vae --model <snapshot> --ref <reference dumps>/<case>",
+ "thresholds": [
+  {
+   "id": "psnr",
+   "dumps": [
+    "image.png"
+   ],
+   "metric": "psnr_u8",
+   "op": ">=",
+   "threshold": 40.0
+  },
+  {
+   "id": "mean_abs",
+   "dumps": [
+    "image.png"
+   ],
+   "metric": "mean_abs_u8",
+   "op": "<=",
+   "threshold": 1.0
+  }
+ ],
+ "status": "pass",
+ "cases": {
+  "A": {
+   "gate": "G9",
+   "case": "A",
+   "width": 1024,
+   "height": 1024,
+   "thresholds": {
+    "psnr_db_min": 40,
+    "mean_abs_max": 1
+   },
+   "decode_s": 0.97657178,
+   "image": {
+    "psnr_db": 58.876032,
+    "identical": false,
+    "mean_abs": 0.084142367,
+    "max_abs": 4,
+    "differing": 264562,
+    "values": 3145728
+   },
+   "vae_z_in": {
+    "rel_l2": 0,
+    "cosine": 1,
+    "max_abs": 0,
+    "exact": 524288,
+    "values": 524288
+   },
+   "image_matched_input": {
+    "psnr_db": 58.876032,
+    "identical": false,
+    "mean_abs": 0.084142367,
+    "max_abs": 4,
+    "differing": 264562,
+    "values": 3145728
+   },
+   "vae_dec_out": {
+    "rel_l2": 0.0019971414,
+    "cosine": 0.99999801,
+    "max_abs": 0.03515625,
+    "exact": 2440400,
+    "values": 3145728
+   },
+   "reference_conversion_check": {
+    "psnr_db": null,
+    "identical": true,
+    "mean_abs": 0,
+    "max_abs": 0,
+    "differing": 0,
+    "values": 3145728
+   },
+   "pass": true
+  },
+  "C": {
+   "gate": "G9",
+   "case": "C",
+   "width": 1664,
+   "height": 928,
+   "thresholds": {
+    "psnr_db_min": 40,
+    "mean_abs_max": 1
+   },
+   "decode_s": 1.6997446,
+   "image": {
+    "psnr_db": 59.426135,
+    "identical": false,
+    "mean_abs": 0.074206014,
+    "max_abs": 2,
+    "differing": 343754,
+    "values": 4632576
+   },
+   "vae_z_in": {
+    "rel_l2": 0,
+    "cosine": 1,
+    "max_abs": 0,
+    "exact": 772096,
+    "values": 772096
+   },
+   "image_matched_input": {
+    "psnr_db": 59.426135,
+    "identical": false,
+    "mean_abs": 0.074206014,
+    "max_abs": 2,
+    "differing": 343754,
+    "values": 4632576
+   },
+   "vae_dec_out": {
+    "rel_l2": 0.0027280427,
+    "cosine": 0.99999628,
+    "max_abs": 0.018554688,
+    "exact": 2896346,
+    "values": 4632576
+   },
+   "reference_conversion_check": {
+    "psnr_db": null,
+    "identical": true,
+    "mean_abs": 0,
+    "max_abs": 0,
+    "differing": 0,
+    "values": 4632576
+   },
+   "pass": true
+  }
+ }
+}

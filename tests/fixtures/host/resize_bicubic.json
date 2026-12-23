@@ -1,0 +1,300 @@
+{
+ "format": "ideogram46-host-fixture/1",
+ "gate": "resize",
+ "source": "PIL.Image.resize(size, Image.Resampling.BICUBIC), Pillow 12.3.0; ideogram-oss/ideogram4.6@8d4685de _snap_reference_size",
+ "cases": [
+  {
+   "src": [
+    77,
+    45
+   ],
+   "dst": [
+    64,
+    32
+   ],
+   "snapped": [
+    64,
+    32
+   ],
+   "src_sha256": "0d9d73cf15f6aa4f08ce0bb5c838e3f91542b0878d28efade652570d93f7c25e",
+   "sha256": "0da4c5680e66fdce583f1d7b574c1e42fa5806d54afd97efb299981305a644bc",
+   "file": "resize/77x45_to_64x32.npy"
+  },
+  {
+   "src": [
+    100,
+    100
+   ],
+   "dst": [
+    32,
+    32
+   ],
+   "snapped": [
+    96,
+    96
+   ],
+   "src_sha256": "b75fbcfe9a1122233082b23ddeb4f585d85d4c8c178ca272d36ba6905850b2e3",
+   "sha256": "f658031a3287c7e0bc177a6c7f52192ba7d462c1a3121222d25d5d0f99b9a0e3",
+   "file": "resize/100x100_to_32x32.npy"
+  },
+  {
+   "src": [
+    45,
+    77
+   ],
+   "dst": [
+    96,
+    160
+   ],
+   "snapped": [
+    32,
+    64
+   ],
+   "src_sha256": "34c6b6e628ff7cf68dcf2963543ec3272848af55130b64c8f5156ab2d2741608",
+   "sha256": "51e2a001876ba329351469340f9dac822bee53e341e555856b1ed9c5ccfe09cc",
+   "file": "resize/45x77_to_96x160.npy"
+  },
+  {
+   "src": [
+    517,
+    389
+   ],
+   "dst": [
+    512,
+    384
+   ],
+   "snapped": [
+    512,
+    384
+   ],
+   "src_sha256": "d759677f063da2a54ea9ab0e2f19c171f041d75ba1a66a6b7328b487599a03fc",
+   "sha256": "5e1cb664fb57334ff53aa3e306fa94c3a750b2b16f5a8893306751c1aef4caee"
+  },
+  {
+   "src": [
+    1000,
+    700
+   ],
+   "dst": [
+    992,
+    672
+   ],
+   "snapped": [
+    992,
+    672
+   ],
+   "src_sha256": "761021d1dcec58226f5f315ad765d2e36296076f63090fd6e8cb8eaf7a562fe5",
+   "sha256": "34f2dfcc3687dfdeb0d359bfc2cef24c4c6a9021a6105224903a6cacbe9838b9"
+  },
+  {
+   "src": [
+    300,
+    2000
+   ],
+   "dst": [
+    288,
+    1984
+   ],
+   "snapped": [
+    288,
+    1984
+   ],
+   "src_sha256": "a2c785e03504d659003caa5d55e6515f12c2bfca4fcc8097c2eff31484d7a9bd",
+   "sha256": "bb6ecb95761d56a0b17154a6e669d640e4f3b19a698518135c66f6f3badd33a3"
+  },
+  {
+   "src": [
+    4500,
+    4000
+   ],
+   "dst": [
+    4320,
+    3840
+   ],
+   "snapped": [
+    4320,
+    3840
+   ],
+   "src_sha256": "95e161fd05904f75c48e1a3f1799b1bf9c29834f8fca8bd2b2ef82e03ae4bf46",
+   "sha256": "ff0ce102e6d365d20f7b3f7d134198aaa38d48c90025359e332fea0afab8d022"
+  },
+  {
+   "src": [
+    5000,
+    1000
+   ],
+   "dst": [
+    4992,
+    992
+   ],
+   "snapped": [
+    4992,
+    992
+   ],
+   "src_sha256": "b3628bcd24d33ece028a4ffff2eabc4030e34babbd888dfd4313b5bc508b6e68",
+   "sha256": "7f5a91ff3f4f2ee4cc31940d81146837b1b17e6eea8bcc833326d7f2e1a5705b"
+  }
+ ],
+ "snap": [
+  {
+   "size": [
+    1024,
+    1024
+   ],
+   "snapped": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "size": [
+    1000,
+    700
+   ],
+   "snapped": [
+    992,
+    672
+   ]
+  },
+  {
+   "size": [
+    31,
+    31
+   ],
+   "snapped": [
+    32,
+    32
+   ]
+  },
+  {
+   "size": [
+    32,
+    32
+   ],
+   "snapped": [
+    32,
+    32
+   ]
+  },
+  {
+   "size": [
+    33,
+    65
+   ],
+   "snapped": [
+    32,
+    64
+   ]
+  },
+  {
+   "size": [
+    4096,
+    4096
+   ],
+   "snapped": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "size": [
+    4097,
+    4096
+   ],
+   "snapped": [
+    4096,
+    4064
+   ]
+  },
+  {
+   "size": [
+    5000,
+    4000
+   ],
+   "snapped": [
+    4576,
+    3648
+   ]
+  },
+  {
+   "size": [
+    8192,
+    8192
+   ],
+   "snapped": [
+    4096,
+    4096
+   ]
+  },
+  {
+   "size": [
+    10000,
+    100
+   ],
+   "snapped": [
+    9984,
+    96
+   ]
+  },
+  {
+   "size": [
+    100,
+    10000
+   ],
+   "snapped": [
+    96,
+    9984
+   ]
+  },
+  {
+   "size": [
+    6000,
+    3000
+   ],
+   "snapped": [
+    5792,
+    2880
+   ]
+  },
+  {
+   "size": [
+    2048,
+    1365
+   ],
+   "snapped": [
+    2048,
+    1344
+   ]
+  },
+  {
+   "size": [
+    1,
+    1
+   ],
+   "snapped": [
+    32,
+    32
+   ]
+  },
+  {
+   "size": [
+    4500,
+    4000
+   ],
+   "snapped": [
+    4320,
+    3840
+   ]
+  },
+  {
+   "size": [
+    16384,
+    1024
+   ],
+   "snapped": [
+    16384,
+    1024
+   ]
+  }
+ ]
+}

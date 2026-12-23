@@ -1,0 +1,137 @@
+{
+  "format": "ideogram46-gates/1",
+  "frozen": true,
+  "frozen_note": "Thresholds copied from the implementation plan (section 6, parity gates) and committed before the reference capture job. They are never edited afterwards: a failed GPU gate may be restated once in docs/QUALITY.md under restate_rule, never by changing this file.",
+  "model": "ideogram-ai/Ideogram-4.6-dev@3293483fef40536b15b2edbb9696ecb870432493",
+  "reference": "ideogram-oss/ideogram4.6@8d4685de27e2ba222dee8c757842c923f4cbb67d, BF16 on the GPU, noise from the torch CPU generator",
+  "restate_rule": "A failed GPU gate may be restated once, only if the extension's error is at most twice the reference's own BF16-GPU versus FP32-CPU spread for the same stage. The amendment goes in docs/QUALITY.md with the original threshold, the measured value and the spread. Otherwise the gate is reported failed.",
+  "metrics": {
+    "rel_l2": "||ext - ref||_2 / ||ref||_2 over the selected elements, float64",
+    "cosine": "<ext, ref> / (||ext||_2 ||ref||_2) over the selected elements, float64",
+    "int_mismatches": "number of elements where ext != ref (integer arrays)",
+    "psnr_u8": "10 log10(255^2 / MSE) over every RGB sample of two 8-bit images of equal size",
+    "mean_abs_u8": "mean |ext - ref| over every RGB sample of two 8-bit images, in levels",
+    "max_abs_u8": "max |ext - ref| over every RGB sample of two 8-bit images, in levels",
+    "agent_read": "an agent reads both images and records whether the rendered text reads the same (recorded, not computed)"
+  },
+  "rows": {
+    "all": "every row of the sequence axis (axis 1 of [1, L, C] arrays; the whole array otherwise)",
+    "image": "the output-image rows: the last n_img rows of the sequence axis (n_img from the reference manifest notes)",
+    "text": "the text rows: the first n_text rows of the sequence axis"
+  },
+  "gates": {
+    "G1": {
+      "stage": "tokenizer", "lane": "cpu", "blocking": true, "checked_by": "ctest -L cpu (host package)",
+      "what": "ids incl. template vs HF tokenizers on 240 prompts (JSON captions, CJK, emoji, combining marks, whitespace runs, special-token spellings, a 2,048-token prompt)",
+      "checks": [{"id": "ids", "metric": "int_mismatches", "op": "==", "threshold": 0}]
+    },
+    "G2": {
+      "stage": "schedule", "lane": "cpu", "blocking": true, "checked_by": "ctest -L cpu (host package)",
+      "what": "(t, s) pairs for (1024,1024,12), (512,512,12), (1344,1344,12), (1664,928,12), (928,1664,12), (1024,1024,2), (2048,2048,28) vs torch float32",
+      "checks": [
+        {"id": "pairs", "metric": "max_abs", "op": "<=", "threshold": 1.2e-7},
+        {"id": "tensorfold_fixture", "metric": "significant_digits", "op": ">=", "threshold": 7}
+      ]
+    },
+    "G3": {
+      "stage": "positions and packing", "lane": "cpu", "blocking": true, "checked_by": "ctest -L cpu (host package)",
+      "what": "position ids, segment and indicator arrays, pack/unpack index maps for 3 sizes and 1, 2, 10 references; MRoPE tables",
+      "checks": [
+        {"id": "integers", "metric": "int_mismatches", "op": "==", "threshold": 0},
+        {"id": "rope_tables", "metric": "max_abs", "op": "<=", "threshold": 2.4e-7}
+      ]
+    },
+    "G4": {
+      "stage": "noise", "lane": "cpu", "blocking": false, "informative": true, "checked_by": "ctest -L cpu (host package)",
+      "what": "TorchRandn vs torch CPU generator, seeds 0, 42, 46, shapes (1,1024,128) and (1,4096,128)",
+      "checks": [{"id": "bits", "metric": "bit_mismatches", "op": "==", "threshold": 0}]
+    },
+    "G5": {
+      "stage": "text encoder", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A", "B", "C"],
+      "what": "from the reference ids: 13 taps; layers 0, 17, 35 run on the reference layer input (matched input); dit.cond",
+      "checks": [
+        {"id": "taps_rel_l2", "dumps": ["enc.tap00", "enc.tap01", "enc.tap02", "enc.tap03", "enc.tap04", "enc.tap05", "enc.tap06", "enc.tap07", "enc.tap08", "enc.tap09", "enc.tap10", "enc.tap11", "enc.tap12"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.03},
+        {"id": "taps_cosine", "dumps": ["enc.tap00", "enc.tap01", "enc.tap02", "enc.tap03", "enc.tap04", "enc.tap05", "enc.tap06", "enc.tap07", "enc.tap08", "enc.tap09", "enc.tap10", "enc.tap11", "enc.tap12"], "rows": "all", "metric": "cosine", "op": ">=", "threshold": 0.9995},
+        {"id": "matched_layers", "dumps": ["enc.layer00.out", "enc.layer17.out", "enc.layer35.out"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.01, "note": "the extension runs TextEncoder::Layer(l) on the reference enc.layerNN.in and writes enc.layerNN.out"},
+        {"id": "cond", "dumps": ["dit.cond"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.03}
+      ]
+    },
+    "G6": {
+      "stage": "attention oracle (synthetic)", "lane": "gpu", "blocking": true, "checked_by": "ctest -L gpu (DiT package for generic, attention package for fused)",
+      "what": "kernel vs FP64 CPU on BF16-rounded q, k, v, 18 heads x 256, N in {257, 1024, 4296}; generic and fused separately",
+      "checks": [
+        {"id": "bf16_output", "metric": "rel_l2", "op": "<=", "threshold": 2.5e-3},
+        {"id": "fp32_output", "metric": "rel_l2", "op": "<=", "threshold": 1e-4, "note": "applies instead when the harness reads an FP32 output"}
+      ]
+    },
+    "G7": {
+      "stage": "one block, matched input", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A"],
+      "what": "blocks 0, 16, 33 at the first step and block 16 at the last step, each run on the reference block input",
+      "checks": [
+        {"id": "all_tokens", "dumps": ["dit.block00.out", "dit.block16.out", "dit.block33.out", "dit.block16.out.last"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.01},
+        {"id": "image_tokens", "dumps": ["dit.block00.out", "dit.block16.out", "dit.block33.out", "dit.block16.out.last"], "rows": "image", "metric": "rel_l2", "op": "<=", "threshold": 0.01}
+      ]
+    },
+    "G8": {
+      "stage": "full step, matched input", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A"],
+      "what": "first and last step with the reference dit.cond (or features), z and t; velocity on the image tokens",
+      "checks": [
+        {"id": "v_rel_l2", "dumps": ["dit.v.first", "dit.v.last"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.03},
+        {"id": "v_cosine", "dumps": ["dit.v.first", "dit.v.last"], "rows": "all", "metric": "cosine", "op": ">=", "threshold": 0.9995}
+      ]
+    },
+    "G9": {
+      "stage": "VAE decode", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A", "C"],
+      "what": "decode of the reference final latent (sample.z.00) vs the reference image",
+      "checks": [
+        {"id": "psnr", "dumps": ["image.png"], "metric": "psnr_u8", "op": ">=", "threshold": 40.0},
+        {"id": "mean_abs", "dumps": ["image.png"], "metric": "mean_abs_u8", "op": "<=", "threshold": 1.0}
+      ]
+    },
+    "G10": {
+      "stage": "trajectory", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A", "B", "C"],
+      "what": "12 steps with the extension's own encoder and the replayed reference noise; final latent",
+      "checks": [
+        {"id": "z_cosine", "dumps": ["sample.z.00"], "rows": "all", "metric": "cosine", "op": ">=", "threshold": 0.995},
+        {"id": "z_rel_l2", "dumps": ["sample.z.00"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.10}
+      ]
+    },
+    "G11": {
+      "stage": "image", "lane": "gpu", "blocking": true, "bar": "a", "cases": ["A", "B", "C"],
+      "what": "end-to-end PNG vs the reference PNG; rendered text in A and C reads the same in both (agent reads both images, result recorded per image)",
+      "checks": [
+        {"id": "psnr", "dumps": ["image.png"], "metric": "psnr_u8", "op": ">=", "threshold": 28.0},
+        {"id": "text_reads_same", "dumps": ["image.png"], "metric": "agent_read", "op": "==", "threshold": true, "cases": ["A", "C"]}
+      ]
+    },
+    "G12": {
+      "stage": "edit (only if edits ship)", "lane": "gpu", "blocking": false, "cases": ["D"],
+      "what": "case D: reference latent mean on matched pixels, reference positions, final latent, image",
+      "checks": [
+        {"id": "ref_latent_mean", "dumps": ["ref.latent_mean"], "rows": "all", "metric": "rel_l2", "op": "<=", "threshold": 0.02},
+        {"id": "ref_positions", "dumps": ["ref.positions"], "rows": "all", "metric": "int_mismatches", "op": "==", "threshold": 0},
+        {"id": "z_cosine", "dumps": ["sample.z.00"], "rows": "all", "metric": "cosine", "op": ">=", "threshold": 0.99},
+        {"id": "psnr", "dumps": ["image.png"], "metric": "psnr_u8", "op": ">=", "threshold": 26.0}
+      ]
+    },
+    "G13": {
+      "stage": "serving", "lane": "gpu", "blocking": true, "bar": "b", "checked_by": "tools/serving_check.py (image comparison may use compare_stages.py with the parity-driver output as ref)",
+      "what": "serve path vs ideogram46_parity sample, same seed, 1024x1024; negative_prompt, guidance_scale 4, size 1000x1000 and (without edits) /v1/images/edits",
+      "checks": [
+        {"id": "image_equal", "dumps": ["image.png"], "any_of": [
+          {"metric": "max_abs_u8", "op": "==", "threshold": 0},
+          {"metric": "psnr_u8", "op": ">=", "threshold": 50.0, "note": "only if a kernel is nondeterministic; name it"}
+        ]},
+        {"id": "bad_requests_400", "metric": "http_status", "op": "==", "threshold": 400},
+        {"id": "next_valid_200", "metric": "http_status", "op": "==", "threshold": 200}
+      ]
+    }
+  },
+  "bar": {
+    "a": "G5, G7, G8, G9, G10, G11 pass or are restated",
+    "b": "G13",
+    "c": "memory and speed from the benchmark runs",
+    "d": "install by URL from the tagged public commit into an empty store"
+  },
+  "fused_default_rule": "Fused attention is the default only if G6 (fused) passes, G8 and G11 pass with it, and median denoise_s at 1024x1024 is at least 20% lower than generic (one warm-up, median of three, no overlap marker). Otherwise the default is generic; the fused file ships behind the switch only if it passes G6."
+}

@@ -1,0 +1,118 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G8",
+ "stage": "full step, matched input",
+ "what": "first and last step with the reference dit.cond (or features), z and t; velocity on the image tokens",
+ "mode": "spread",
+ "evidence": "reference spread (BF16 GPU vs FP32 CPU)",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "written_utc": "2026-12-22T21:59:06Z",
+ "kit_out": "ideogram46-ref-spread-step-20261222T213938Z",
+ "cases": {
+  "A": {
+   "ref_notes": {
+    "case": "A",
+    "name": "t2i-1024-json",
+    "kind": "t2i",
+    "seed": "46",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 451,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 451,
+    "seq_len": 4547,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "torch": "2.13.0+rocm10.1.0",
+    "oracle": "FP32 CPU (official modules, FP32 weights upcast from BF16, FP32 activations)"
+   },
+   "ext_notes": {
+    "case": "A",
+    "name": "t2i-1024-json",
+    "kind": "t2i",
+    "seed": "46",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 451,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 451,
+    "seq_len": 4547,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "capture_code_commit": "6071fe0a883e7fa763213238e547185839a9ecc5",
+    "dtype": "bfloat16 weights and activations; dumps are float32 copies",
+    "torch": "2.13.0+rocm10.1.0",
+    "device": "AMD Radeon 8060S Graphics",
+    "vae_sdpa": "math (sdpa_kernel([SDPBackend.MATH]) around the VAE encoder and decoder)",
+    "noise": "torch.Generator('cpu').manual_seed(seed); torch.randn((1, n_img, 128), float32) moved to the device"
+   },
+   "checks": [
+    {
+     "id": "v_rel_l2",
+     "dump": "dit.v.first",
+     "rows": "all",
+     "shape": [
+      1,
+      4096,
+      128
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.015245038086123708,
+     "status": "pass"
+    },
+    {
+     "id": "v_rel_l2",
+     "dump": "dit.v.last",
+     "rows": "all",
+     "shape": [
+      1,
+      4096,
+      128
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.010410368498330361,
+     "status": "pass"
+    },
+    {
+     "id": "v_cosine",
+     "dump": "dit.v.first",
+     "rows": "all",
+     "shape": [
+      1,
+      4096,
+      128
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9998839264732874,
+     "status": "pass"
+    },
+    {
+     "id": "v_cosine",
+     "dump": "dit.v.last",
+     "rows": "all",
+     "shape": [
+      1,
+      4096,
+      128
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.999948826090369,
+     "status": "pass"
+    }
+   ]
+  }
+ },
+ "status": "recorded"
+}

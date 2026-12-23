@@ -1,0 +1,48 @@
+{
+ "format": "ideogram46-edit-smoke/1",
+ "what": "two reference images (the case B reference output, 1024x1024; the case A reference poster scaled to 700x500, which the extension snaps to 672x480 with its Pillow-compatible bicubic), a 1024x768 output, 12 steps, seed 5, through `ideogram46_parity sample --images`; no reference capture exists for this request",
+ "evidence": "measured (run completes, finite latent, positions as _reference_position_ids) and agent read",
+ "commit": "cae83b4 (parity binary)",
+ "kit_out": "ideogram46-edit-smoke-20261222T233413Z",
+ "overlap": false,
+ "prompt": "Image 1 shows a red fox and image 2 shows a garden festival poster. Show the same red fox from image 1 sitting on a wooden bench in a sunny garden, with the poster from image 2 pinned to a fence behind it. Photographic look, warm afternoon light.",
+ "layout": {
+  "n_text": 63,
+  "ref_grids": [
+   "32x32",
+   "15x21 (resized)"
+  ],
+  "n_ref": 1339,
+  "n_img": 3072
+ },
+ "ref_positions": {
+  "first": [
+   63,
+   63,
+   63
+  ],
+  "last": [
+   96,
+   110,
+   116
+  ],
+  "expected_last": "second block offset 34, shifted by n_text - 1: (96, 110, 116)"
+ },
+ "final_latent": {
+  "shape": [
+   1,
+   3072,
+   128
+  ],
+  "finite": true,
+  "std": 1.1045
+ },
+ "metrics_ms": {
+  "prompt_ms": 4635.7,
+  "denoise_ms": 74769.7,
+  "vae_ms": 596.5,
+  "total_ms": 80043.8,
+  "note": "cold process (weights uploaded in this run)"
+ },
+ "agent_read": "pass: the fox of image 1 (same fur, face and pose type) sits on a wooden bench in a sunny garden; the poster of image 2 is pinned to a fence behind it with its title GARDEN FESTIVAL, the sunflower, SATURDAY 14 JUNE and FREE ENTRY legible"
+}

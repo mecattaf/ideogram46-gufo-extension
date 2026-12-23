@@ -1,0 +1,550 @@
+{
+ "format": "ideogram46-serving/1",
+ "gate": "G13",
+ "what": "G13 on the tree with edits merged: the served 1024x1024 case-B image against `ideogram46_parity sample` (in-tree build, seeded noise), repeat, defaults, and every bad request followed by a valid one. The '/v1/images/edits without edits' case does not apply with edits served; an edit whose 2560x2560 reference is outside the 0.1.0 envelope takes its place.",
+ "evidence": "measured",
+ "commit": "7a1a17a (merge of the edits branch; the module and the parity binary)",
+ "kit_out": "ideogram46-merged-check-20261222T235002Z",
+ "overlap_marker": false,
+ "gufo": "0.44.0 (6162ae2), extension API 0.3.122",
+ "default_attention": "fused (auto)",
+ "module": "gufo extension install of the commit into an empty store (module sha256 a0928b53c2ef...)",
+ "peak_gtt_bytes": 37204619264,
+ "peak_server_rss_kib": 729912,
+ "report": {
+  "schema": "ideogram46.serving-check.v1",
+  "gate": "G13",
+  "status": "pass",
+  "gufo_revision": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+  "harness_files_sha256": {
+   "tools/gufo/model_bench/servers.py": "5f90d9cb5973004f17d593d6d431f6fbf5eec5df79ea04c5155f7ea6b2bcf4ff"
+  },
+  "served_name": "ideogram-4.6-dev",
+  "attention_option": "(default)",
+  "main_request": {
+   "model": "ideogram-4.6-dev",
+   "size": "1024x1024",
+   "seed": 42,
+   "steps": 12,
+   "case": "B"
+  },
+  "parity_image_sha256": "6ea9696014d4d4592a0f6a19de92994b30c37d209708339c4897bf223b164d24",
+  "requests": [
+   {
+    "label": "main",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 41.138,
+    "png_sha256": "6ea9696014d4d4592a0f6a19de92994b30c37d209708339c4897bf223b164d24"
+   },
+   {
+    "label": "main-repeat",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 33.848,
+    "png_sha256": "6ea9696014d4d4592a0f6a19de92994b30c37d209708339c4897bf223b164d24"
+   },
+   {
+    "label": "valid-small",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.505,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "default-size",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 6.473,
+    "png_sha256": "fdd673377f3ded425e4cff3e8c1017c73c4fb98e4ffe9e030b785d953b2693a9"
+   },
+   {
+    "label": "steps-12",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 7.683,
+    "png_sha256": "89586ec8bf7a3887f6acf107be1f841d038e329cc5cc6e5bbeb6f8a12d916f34"
+   },
+   {
+    "label": "steps-default",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 7.685,
+    "png_sha256": "89586ec8bf7a3887f6acf107be1f841d038e329cc5cc6e5bbeb6f8a12d916f34"
+   },
+   {
+    "label": "negative_prompt",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.003,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support negative_prompt or guidance_scale",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-negative_prompt",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.5,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "guidance_scale_4",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.001,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support negative_prompt or guidance_scale",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-guidance_scale_4",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.506,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "size_1000x1000",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.001,
+    "error": {
+     "message": "image size must be multiples of 32, at most 4096 per side and 4.5 megapixels",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-size_1000x1000",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.507,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "edit_reference_2560x2560",
+    "path": "/v1/images/edits",
+    "status": 400,
+    "client_s": 0.02,
+    "error": {
+     "message": "reference image 0 is 2560x2560 after snapping to multiples of 32; ideogram46 0.1.0 accepts references up to 2048 pixels per side and 2048x2048 pixels in total: resize it first",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-edit_reference_2560x2560",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.509,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "prompt_over_2048_tokens",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.002,
+    "error": {
+     "message": "prompt is 2109 tokens with the template; at most 2048 are supported",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-prompt_over_2048_tokens",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.508,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "aspect_8_to_1",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.001,
+    "error": {
+     "message": "aspect ratio of 2048x256 exceeds the model's 6:1 limit",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-aspect_8_to_1",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.503,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "steps_1",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.001,
+    "error": {
+     "message": "invalid steps",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-steps_1",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.506,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "start_image_in_json",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.002,
+    "error": {
+     "message": "image-to-image and inpainting are not supported",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-start_image_in_json",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.507,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   },
+   {
+    "label": "background_transparent",
+    "path": "/v1/images/generations",
+    "status": 400,
+    "client_s": 0.001,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support transparent backgrounds; use background auto or opaque",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    }
+   },
+   {
+    "label": "valid-after-background_transparent",
+    "path": "/v1/images/generations",
+    "status": 200,
+    "client_s": 1.509,
+    "png_sha256": "6013810b703581a4a937e7c7a4b90110df14e0e375484a8912915f0aa656a42f"
+   }
+  ],
+  "checks": {
+   "model_listed": true,
+   "main_request_200": true,
+   "main_matches_parity_sample": true,
+   "main_repeat_identical": true,
+   "valid_small_200": true,
+   "omitted_size_is_1024x1024": true,
+   "omitted_steps_equal_steps_12": true,
+   "negative_prompt_returns_400": true,
+   "negative_prompt_next_valid_200": true,
+   "guidance_scale_4_returns_400": true,
+   "guidance_scale_4_next_valid_200": true,
+   "size_1000x1000_returns_400": true,
+   "size_1000x1000_next_valid_200": true,
+   "edit_reference_2560x2560_returns_400": true,
+   "edit_reference_2560x2560_next_valid_200": true,
+   "prompt_over_2048_tokens_returns_400": true,
+   "prompt_over_2048_tokens_next_valid_200": true,
+   "aspect_8_to_1_returns_400": true,
+   "aspect_8_to_1_next_valid_200": true,
+   "steps_1_returns_400": true,
+   "steps_1_next_valid_200": true,
+   "start_image_in_json_returns_400": true,
+   "start_image_in_json_next_valid_200": true,
+   "background_transparent_returns_400": true,
+   "background_transparent_next_valid_200": true,
+   "server_alive_before_stop": true,
+   "server_exit_zero": true,
+   "server_logged_every_generated_image": true
+  },
+  "rejections": {
+   "negative_prompt": {
+    "status": 400,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support negative_prompt or guidance_scale",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "guidance_scale_4": {
+    "status": 400,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support negative_prompt or guidance_scale",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "size_1000x1000": {
+    "status": 400,
+    "error": {
+     "message": "image size must be multiples of 32, at most 4096 per side and 4.5 megapixels",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "edit_reference_2560x2560": {
+    "status": 400,
+    "error": {
+     "message": "reference image 0 is 2560x2560 after snapping to multiples of 32; ideogram46 0.1.0 accepts references up to 2048 pixels per side and 2048x2048 pixels in total: resize it first",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "prompt_over_2048_tokens": {
+    "status": 400,
+    "error": {
+     "message": "prompt is 2109 tokens with the template; at most 2048 are supported",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "aspect_8_to_1": {
+    "status": 400,
+    "error": {
+     "message": "aspect ratio of 2048x256 exceeds the model's 6:1 limit",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "steps_1": {
+    "status": 400,
+    "error": {
+     "message": "invalid steps",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "start_image_in_json": {
+    "status": 400,
+    "error": {
+     "message": "image-to-image and inpainting are not supported",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   },
+   "background_transparent": {
+    "status": 400,
+    "error": {
+     "message": "model ideogram-4.6-dev does not support transparent backgrounds; use background auto or opaque",
+     "type": "invalid_request_error",
+     "code": "invalid_request",
+     "param": null
+    },
+    "next_valid_status": 200,
+    "next_valid_identical": true
+   }
+  },
+  "quality": [],
+  "server_command": [
+   "gufo",
+   "serve",
+   "image",
+   "--model",
+   "<model dir>",
+   "--served-model-name",
+   "ideogram-4.6-dev",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "52529"
+  ],
+  "ready_s": 0.366,
+  "v1_models": {
+   "object": "list",
+   "data": [
+    {
+     "id": "ideogram-4.6-dev",
+     "object": "model",
+     "created": 1797983444,
+     "owned_by": "operator-supplied-qwen",
+     "capability": "image"
+    }
+   ]
+  },
+  "main_vs_parity": {
+   "psnr_db": "inf",
+   "max_abs": 0,
+   "mean_abs": 0.0,
+   "bytes_identical": true
+  },
+  "server_exit_status": 0,
+  "server_timings": [
+   {
+    "label": "main",
+    "size": "1024x1024",
+    "steps": "12",
+    "prompt_ms": "3154.28",
+    "denoise_ms": "36820.8",
+    "vae_ms": "1089.08",
+    "total_ms": "41103.8"
+   },
+   {
+    "label": "main-repeat",
+    "size": "1024x1024",
+    "steps": "12",
+    "prompt_ms": "71.9703",
+    "denoise_ms": "32853.3",
+    "vae_ms": "853.198",
+    "total_ms": "33809.8"
+   },
+   {
+    "label": "valid-small",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.9829",
+    "denoise_ms": "1236.42",
+    "vae_ms": "160.344",
+    "total_ms": "1480.67"
+   },
+   {
+    "label": "default-size",
+    "size": "1024x1024",
+    "steps": "2",
+    "prompt_ms": "69.8454",
+    "denoise_ms": "5478.88",
+    "vae_ms": "857.483",
+    "total_ms": "6437.69"
+   },
+   {
+    "label": "steps-12",
+    "size": "512x512",
+    "steps": "12",
+    "prompt_ms": "69.8891",
+    "denoise_ms": "7419.04",
+    "vae_ms": "156.064",
+    "total_ms": "7659.08"
+   },
+   {
+    "label": "steps-default",
+    "size": "512x512",
+    "steps": "12",
+    "prompt_ms": "69.7494",
+    "denoise_ms": "7420.91",
+    "vae_ms": "156.627",
+    "total_ms": "7661.08"
+   },
+   {
+    "label": "valid-after-negative_prompt",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "71.6581",
+    "denoise_ms": "1233.56",
+    "vae_ms": "156.129",
+    "total_ms": "1474.89"
+   },
+   {
+    "label": "valid-after-guidance_scale_4",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.9922",
+    "denoise_ms": "1241.41",
+    "vae_ms": "157.478",
+    "total_ms": "1481.75"
+   },
+   {
+    "label": "valid-after-size_1000x1000",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.9835",
+    "denoise_ms": "1241.92",
+    "vae_ms": "156.772",
+    "total_ms": "1482.44"
+   },
+   {
+    "label": "valid-after-edit_reference_2560x2560",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "71.233",
+    "denoise_ms": "1242.43",
+    "vae_ms": "157.471",
+    "total_ms": "1483.89"
+   },
+   {
+    "label": "valid-after-prompt_over_2048_tokens",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.8918",
+    "denoise_ms": "1242.75",
+    "vae_ms": "156.778",
+    "total_ms": "1483.45"
+   },
+   {
+    "label": "valid-after-aspect_8_to_1",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.6055",
+    "denoise_ms": "1238.22",
+    "vae_ms": "156.535",
+    "total_ms": "1478.3"
+   },
+   {
+    "label": "valid-after-steps_1",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "70.0375",
+    "denoise_ms": "1239.62",
+    "vae_ms": "156.932",
+    "total_ms": "1480.83"
+   },
+   {
+    "label": "valid-after-start_image_in_json",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.7225",
+    "denoise_ms": "1242.36",
+    "vae_ms": "157.496",
+    "total_ms": "1482.83"
+   },
+   {
+    "label": "valid-after-background_transparent",
+    "size": "512x512",
+    "steps": "2",
+    "prompt_ms": "69.9597",
+    "denoise_ms": "1243.42",
+    "vae_ms": "156.596",
+    "total_ms": "1483.83"
+   }
+  ]
+ }
+}

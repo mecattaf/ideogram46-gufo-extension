@@ -1,0 +1,237 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G7",
+ "stage": "one block, matched input",
+ "what": "blocks 0, 16, 33 at the first step and block 16 at the last step, each run on the reference block input",
+ "mode": "parity",
+ "evidence": "measured",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "commit": "792468797f045b93e108be7a0fa7e50ac9d5d4c2",
+ "tag": "integrate-base",
+ "kit_out": "ideogram46-ladder-stages-20261222T221848Z",
+ "command": "ideogram46_parity dit --model <snapshot> --ref <reference dumps>/A --attention generic --gates g7,g8,loop",
+ "thresholds": [
+  {
+   "id": "all_tokens",
+   "dumps": [
+    "dit.block00.out",
+    "dit.block16.out",
+    "dit.block33.out",
+    "dit.block16.out.last"
+   ],
+   "rows": "all",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.01
+  },
+  {
+   "id": "image_tokens",
+   "dumps": [
+    "dit.block00.out",
+    "dit.block16.out",
+    "dit.block33.out",
+    "dit.block16.out.last"
+   ],
+   "rows": "image",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.01
+  }
+ ],
+ "status": "pass",
+ "cases": {
+  "A": {
+   "gates": [
+    {
+     "id": "G7:block00",
+     "status": "pass",
+     "detail": {
+      "all_tokens": {
+       "rel_l2": 0.000726312,
+       "cosine": 1,
+       "max_abs": 0.0625,
+       "count": 20952576,
+       "nonfinite": 0
+      },
+      "image_tokens": {
+       "rel_l2": 0.00065962,
+       "cosine": 1,
+       "max_abs": 0.015625,
+       "count": 18874368,
+       "nonfinite": 0
+      },
+      "threshold_rel_l2": 0.01,
+      "adaln": "reference dit.adaln",
+      "block_s": 0.208671
+     }
+    },
+    {
+     "id": "G7:block16",
+     "status": "pass",
+     "detail": {
+      "all_tokens": {
+       "rel_l2": 0.000820295,
+       "cosine": 1,
+       "max_abs": 0.25,
+       "count": 20952576,
+       "nonfinite": 0
+      },
+      "image_tokens": {
+       "rel_l2": 0.0010176,
+       "cosine": 0.999999,
+       "max_abs": 0.125,
+       "count": 18874368,
+       "nonfinite": 0
+      },
+      "threshold_rel_l2": 0.01,
+      "adaln": "reference dit.adaln",
+      "block_s": 0.18142
+     }
+    },
+    {
+     "id": "G7:block33",
+     "status": "pass",
+     "detail": {
+      "all_tokens": {
+       "rel_l2": 0.0019367,
+       "cosine": 0.999998,
+       "max_abs": 0.5,
+       "count": 20952576,
+       "nonfinite": 0
+      },
+      "image_tokens": {
+       "rel_l2": 0.00205328,
+       "cosine": 0.999998,
+       "max_abs": 0.25,
+       "count": 18874368,
+       "nonfinite": 0
+      },
+      "threshold_rel_l2": 0.01,
+      "adaln": "reference dit.adaln",
+      "block_s": 0.180038
+     }
+    },
+    {
+     "id": "G7:block16.last",
+     "status": "pass",
+     "detail": {
+      "all_tokens": {
+       "rel_l2": 0.000725643,
+       "cosine": 1,
+       "max_abs": 0.25,
+       "count": 20952576,
+       "nonfinite": 0
+      },
+      "image_tokens": {
+       "rel_l2": 0.000874148,
+       "cosine": 1,
+       "max_abs": 0.125,
+       "count": 18874368,
+       "nonfinite": 0
+      },
+      "threshold_rel_l2": 0.01,
+      "adaln": "reference dit.adaln.last",
+      "block_s": 0.180411
+     }
+    }
+   ]
+  }
+ },
+ "dit_info": {
+  "layout": {
+   "width": 1024,
+   "height": 1024,
+   "n_text": 451,
+   "n_img": 4096
+  },
+  "attention": "generic",
+  "info": {
+   "load_s": 3.7033,
+   "t_source": "reference sample.ts",
+   "schedule_source": "reference sample.ts",
+   "host_schedule_vs_reference_max_abs": 0,
+   "t_first": 0.000123395,
+   "t_last": 0.819825,
+   "rope_cos_vs_reference": {
+    "rel_l2": 2.73458e-08,
+    "cosine": 1,
+    "max_abs": 5.96046e-08,
+    "count": 1164032,
+    "nonfinite": 0
+   },
+   "rope_sin_vs_reference": {
+    "rel_l2": 3.03075e-08,
+    "cosine": 1,
+    "max_abs": 5.96046e-08,
+    "count": 1164032,
+    "nonfinite": 0
+   },
+   "rope_ours_source": "host DitRopeTables()",
+   "rope_source": "reference dit.rope.{cos,sin}",
+   "prepare_cond_vs_reference": {
+    "rel_l2": 0.000114658,
+    "cosine": 1,
+    "max_abs": 0.00195312,
+    "count": 2078208,
+    "nonfinite": 0
+   },
+   "cond_source": "reference dit.cond (matched)",
+   "t_emb_vs_reference": {
+    "rel_l2": 0.000249988,
+    "cosine": 1,
+    "max_abs": 0.25,
+    "count": 4608,
+    "nonfinite": 0
+   },
+   "adaln_vs_reference": {
+    "rel_l2": 1.5988e-16,
+    "cosine": 1,
+    "max_abs": 9.59233e-14,
+    "count": 512,
+    "nonfinite": 0
+   },
+   "t_emb.last_vs_reference": {
+    "rel_l2": 0.000256006,
+    "cosine": 1,
+    "max_abs": 0.03125,
+    "count": 4608,
+    "nonfinite": 0
+   },
+   "adaln.last_vs_reference": {
+    "rel_l2": 3.37934e-06,
+    "cosine": 1,
+    "max_abs": 0.000976562,
+    "count": 512,
+    "nonfinite": 0
+   },
+   "adaln_first_source": "reference dit.adaln",
+   "adaln_last_source": "reference dit.adaln.last",
+   "tokens0_vs_reference": {
+    "rel_l2": 0,
+    "cosine": 1,
+    "max_abs": 0,
+    "count": 20952576,
+    "nonfinite": 0
+   }
+  },
+  "loop": [
+   {
+    "id": "loop",
+    "status": "pass",
+    "detail": {
+     "steps": 12,
+     "nonfinite": 0,
+     "sample_s": 69.7383,
+     "s_per_step": 5.81152,
+     "final_z_vs_reference_informative": {
+      "rel_l2": 0.0131977,
+      "cosine": 0.999913,
+      "max_abs": 0.420482,
+      "count": 524288,
+      "nonfinite": 0
+     }
+    }
+   }
+  ]
+ }
+}

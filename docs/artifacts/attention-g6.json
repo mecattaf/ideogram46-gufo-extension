@@ -1,0 +1,19 @@
+{
+  "gate": "G6",
+  "threshold_rel_l2": 0.0025,
+  "q_scale": 1,
+  "device": {"name": "AMD Radeon 8060S Graphics", "arch": "gfx1151", "compute_units": 20},
+  "fused_kernel": {"default_precision": "split-p", "bf16-p": {"vgprs": 225, "lds_bytes": 38592, "scratch_bytes": 0}, "split-p": {"vgprs": 243, "lds_bytes": 50880, "scratch_bytes": 0}},
+  "cases": [
+    {"path": "generic", "n": 257, "oracle_rows": 257, "rel_l2": 0.00165488, "non_finite": false, "pass": true},
+    {"path": "fused-bf16p", "n": 257, "oracle_rows": 257, "rel_l2": 0.00213456, "non_finite": false, "pass": true},
+    {"path": "fused-splitp", "n": 257, "oracle_rows": 257, "rel_l2": 0.00165488, "non_finite": false, "pass": true},
+    {"path": "generic", "n": 1024, "oracle_rows": 96, "rel_l2": 0.00165637, "non_finite": false, "pass": true},
+    {"path": "fused-bf16p", "n": 1024, "oracle_rows": 96, "rel_l2": 0.00221827, "non_finite": false, "pass": true},
+    {"path": "fused-splitp", "n": 1024, "oracle_rows": 96, "rel_l2": 0.00165638, "non_finite": false, "pass": true},
+    {"path": "generic", "n": 4296, "oracle_rows": 96, "rel_l2": 0.00165367, "non_finite": false, "pass": true},
+    {"path": "fused-bf16p", "n": 4296, "oracle_rows": 96, "rel_l2": 0.00227232, "non_finite": false, "pass": true},
+    {"path": "fused-splitp", "n": 4296, "oracle_rows": 96, "rel_l2": 0.00165381, "non_finite": false, "pass": true}
+  ],
+  "pass": true
+}

@@ -1,0 +1,103 @@
+{
+ "format": "ideogram46-edit-serve/1",
+ "what": "one edit request (case D: one 1024x1024 reference, seed 11, 12 steps) through `gufo serve image` with the module installed from pkg/p10-edits; tools/edit_check.py",
+ "evidence": "measured",
+ "commit": "cae83b4 (module and parity binary; 9b0f87f changes a test only)",
+ "kit_out": "ideogram46-edit-parity-20261222T232336Z",
+ "overlap": false,
+ "module_sha256_prefix": "878657c6e396",
+ "gufo": "0.44.0 (6162ae2), extension API 0.3.122",
+ "attention": "generic (the default)",
+ "report": {
+  "case": "D",
+  "size": "1024x1024",
+  "seed": 11,
+  "references": 1,
+  "checks": {
+   "ready": {
+    "pass": true
+   },
+   "edit_200": {
+    "pass": true,
+    "status": 200,
+    "error": null
+   },
+   "edit_size": {
+    "pass": true,
+    "got": [
+     1024,
+     1024
+    ]
+   },
+   "bad_size_400": {
+    "pass": true,
+    "status": 400,
+    "error": {
+     "error": {
+      "message": "image size must be multiples of 32, at most 4096 per side and 4.5 megapixels",
+      "type": "invalid_request_error",
+      "code": "invalid_request",
+      "param": null
+     }
+    }
+   },
+   "valid_after_400": {
+    "pass": true,
+    "status": 200,
+    "seconds": 91.3
+   },
+   "server_alive": {
+    "pass": true
+   },
+   "server_exit_zero": {
+    "pass": true,
+    "status": 0
+   }
+  },
+  "server_command": [
+   "gufo",
+   "serve",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "47993",
+   "image",
+   "--model",
+   "<model dir>",
+   "--served-model-name",
+   "ideogram-4.6-dev"
+  ],
+  "ready_s": 1.01,
+  "edit_s": 98.79,
+  "served_vs_parity": {
+   "max_abs": 0,
+   "mean_abs": 0.0,
+   "psnr_db": "inf"
+  },
+  "repeat_identical": true,
+  "server_exit_status": 0
+ },
+ "server_timings_ms": [
+  {
+   "request": "first edit (cold: weights upload)",
+   "prompt_ms": 4410.3,
+   "denoise_ms": 93399.8,
+   "vae_ms": 880.325,
+   "total_ms": 98730.6
+  },
+  {
+   "request": "edit after the 400 (warm)",
+   "prompt_ms": 724.142,
+   "denoise_ms": 89619.4,
+   "vae_ms": 867.213,
+   "total_ms": 91248.5
+  }
+ ],
+ "peak_memory": {
+  "gtt_bytes": 37315686400,
+  "gtt_gib": 34.75,
+  "process_rss_kib": 792892,
+  "note": "sampled every second over the parity run and the server run of this job"
+ },
+ "note": "prompt_ms includes the VAE encode of the reference. The served image equals the parity image byte for byte in RGB (max abs diff 0): with a numeric seed the serve path draws TorchRandn noise, which equals the reference's CPU-generator noise that the parity run replays, and both paths run the same code."
+}

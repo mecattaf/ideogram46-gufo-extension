@@ -1,0 +1,142 @@
+{
+ "format": "ideogram46-attention-ab/1",
+ "what": "fused vs generic DiT attention in the full request path (Pipeline::Generate through `ideogram46_parity sample`), and the keep rule for making fused the default",
+ "evidence": "measured",
+ "device": "AMD Radeon 8060S (gfx1151), 128 GiB unified memory",
+ "commit": "93ec0dbcc3b8e4df53dac16836591dfd0975c259",
+ "kit_out": "ideogram46-attn-ab-20261222T230607Z",
+ "overlap_marker": false,
+ "contention": false,
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "timing": {
+  "command": "ideogram46_parity sample --model <snapshot> --case B --prompts tests/fixtures/prompts.json --ref <reference dumps>/B --attention {generic,fused} --repeat 4",
+  "request": {
+   "case": "B",
+   "size": "1024x1024",
+   "steps": 12,
+   "noise": "replayed from the reference capture"
+  },
+  "method": "one process per path; run 0 is the warm-up (includes the weight upload from the page cache); median of runs 1-3",
+  "generic": {
+   "denoise_ms": [
+    64296.8,
+    66607.8,
+    64678.1,
+    60519.3
+   ],
+   "median_warm_denoise_ms": 64678.1,
+   "prompt_ms": [
+    3179.9,
+    70.5,
+    77.6,
+    71.9
+   ],
+   "vae_ms": [
+    1190.6,
+    923.9,
+    893.5,
+    861.4
+   ],
+   "total_ms": [
+    68691.1,
+    67626.3,
+    65673.3,
+    61477.8
+   ]
+  },
+  "fused": {
+   "denoise_ms": [
+    36656.4,
+    32662.3,
+    32709.6,
+    32733.5
+   ],
+   "median_warm_denoise_ms": 32709.6,
+   "prompt_ms": [
+    3185.8,
+    70.3,
+    70.3,
+    70.1
+   ],
+   "vae_ms": [
+    1182.9,
+    857.1,
+    846.3,
+    856.0
+   ],
+   "total_ms": [
+    41048.8,
+    33613.4,
+    33654.7,
+    33690.2
+   ]
+  },
+  "median_denoise_reduction": 0.4943,
+  "speedup": 1.977
+ },
+ "keep_rule": {
+  "rule": "fused is the default only if G6 (fused) passes, G8 and G11 pass with it, and median denoise_s at 1024x1024 is at least 20% lower than generic (one warm-up, median of three, no overlap marker)",
+  "G6_fused": {
+   "result": "pass",
+   "rel_l2": {
+    "N257": 0.00165488,
+    "N1024": 0.00165638,
+    "N4296": 0.00165381
+   },
+   "threshold": 0.0025,
+   "artifact": "attention-g6.json"
+  },
+  "G8_fused": {
+   "result": "pass",
+   "first": {
+    "rel_l2": 0.0107968,
+    "cosine": 0.999942
+   },
+   "last": {
+    "rel_l2": 0.0069885,
+    "cosine": 0.999976
+   },
+   "artifact": "parity-G8-fused.json"
+  },
+  "G11_fused": {
+   "result": "pass (A, B); C restated under the existing G11 restatement",
+   "psnr_db": {
+    "A": 40.342,
+    "B": 33.943,
+    "C": 26.94
+   },
+   "text_reads_same": {
+    "A": "pass",
+    "C": "pass"
+   },
+   "C_spread_psnr_db": 25.802,
+   "C_restated_limit_db": 19.781,
+   "artifact": "parity-G11-fused.json"
+  },
+  "denoise_reduction": {
+   "result": "pass",
+   "value": 0.4943,
+   "threshold": 0.2
+  },
+  "decision": "fused is the default (auto); generic stays selectable with --ideogram46-attention generic"
+ },
+ "informative": {
+  "G7_fused": "pass, max rel L2 2.05e-3 (parity-G7-fused.json)",
+  "G10_fused": {
+   "A": {
+    "cosine": 0.999821,
+    "rel_l2": 0.018921
+   },
+   "B": {
+    "cosine": 0.991654,
+    "rel_l2": 0.129114
+   },
+   "C": {
+    "cosine": 0.976877,
+    "rel_l2": 0.214945
+   },
+   "artifact": "parity-G10-fused.json"
+  },
+  "fused_vs_generic_image_B_psnr_db": 29.853
+ }
+}

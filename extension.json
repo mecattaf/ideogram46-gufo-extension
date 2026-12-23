@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "name": "ideogram46",
+  "version": "0.1.0",
+  "api_version": ">= 0.3.122, < 0.3.123",
+  "entry": "ideogram46_register",
+  "registration_target": "gufo_ideogram46",
+  "depends": [],
+  "platforms": [
+    "linux"
+  ],
+  "packages": [
+    {
+      "pkg_config": "icu-uc",
+      "nix": "icu"
+    },
+    {
+      "pkg_config": "icu-i18n",
+      "nix": "icu"
+    },
+    {
+      "nix": "rocmPackages.hipblas"
+    },
+    {
+      "nix": "rocmPackages.hipblaslt"
+    }
+  ],
+  "providers": [
+    {
+      "id": "ideogram46",
+      "capability": "image_generation",
+      "keys": [
+        "safetensors:Ideogram46Pipeline"
+      ],
+      "model_ids": [
+        "ideogram-4.6-dev"
+      ],
+      "target": "gufo_ideogram46_hip",
+      "entry": "ideogram46_provider_register"
+    }
+  ],
+  "models": [
+    {
+      "id": "ideogram-4.6-dev",
+      "provider": "ideogram46",
+      "license": "ideogram-4-6-non-commercial",
+      "description": "Ideogram 4.6 dev, official BF16 safetensors (transformer, Qwen3-VL text encoder, VAE, scheduler, tokenizer); gated on Hugging Face, not bundled",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {
+            "hf": "ideogram-ai/Ideogram-4.6-dev",
+            "revision": "3293483fef40536b15b2edbb9696ecb870432493"
+          },
+          "include": [
+            "model_index.json",
+            "scheduler/*",
+            "tokenizer/*",
+            "text_encoder/*",
+            "transformer/*",
+            "vae/*"
+          ],
+          "exclude": [
+            "assets/*",
+            "magic_prompt_lora/*"
+          ]
+        }
+      ]
+    }
+  ],
+  "options": [
+    {
+      "name": "--ideogram46-attention",
+      "type": "string",
+      "commands": [
+        "serve image"
+      ],
+      "providers": [
+        "ideogram46"
+      ],
+      "help": "DiT attention kernel: auto (default; resolves to fused), generic (GEMM and softmax, any head size) or fused (head_dim 256 flash attention)"
+    }
+  ],
+  "targets": {
+    "gufo_ideogram46": {
+      "requires": []
+    },
+    "gufo_ideogram46_host": {
+      "requires": []
+    },
+    "gufo_ideogram46_hip": {
+      "requires": [
+        "hip"
+      ]
+    },
+    "ideogram46_probe_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_host_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_loader_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_encoder_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_dit_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_vae_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_attention_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "ideogram46_parity": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    }
+  },
+  "tests": [
+    {
+      "target": "ideogram46_probe_test",
+      "ctest": "ideogram46\\.probe\\."
+    },
+    {
+      "target": "ideogram46_host_test",
+      "ctest": "ideogram46\\.host\\."
+    },
+    {
+      "target": "ideogram46_loader_test",
+      "ctest": "ideogram46\\.loader\\."
+    }
+  ],
+  "test_labels": [
+    "ideogram46"
+  ],
+  "licenses": [
+    "LICENSE",
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/MIT-flux-klein-gufo-extension.txt",
+    "LICENSES/MIT-ming-image-gufo-extension.txt",
+    "LICENSES/MIT-krea2-gufo-extension.txt",
+    "LICENSES/MIT-gufo.txt",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "production_paths": {
+    "include": [
+      "src/",
+      "extension.*"
+    ],
+    "exclude": [
+      "tests/",
+      "tools/",
+      "docs/"
+    ]
+  },
+  "docs": {
+    "title": "Ideogram 4.6 dev",
+    "inputs": "Official BF16 safetensors of ideogram-ai/Ideogram-4.6-dev; a text prompt or JSON caption per request, plus up to 10 reference images for edits",
+    "guide": "docs/MODEL-CONTRACTS.md"
+  }
+}

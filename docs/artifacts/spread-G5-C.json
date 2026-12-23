@@ -1,0 +1,509 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G5",
+ "stage": "text encoder",
+ "what": "from the reference ids: 13 taps; layers 0, 17, 35 run on the reference layer input (matched input); dit.cond",
+ "mode": "spread",
+ "evidence": "reference spread (BF16 GPU vs FP32 CPU)",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "written_utc": "2026-12-22T22:35:28Z",
+ "kit_out": "ideogram46-ladder-spread-20261222T222914Z",
+ "note": "FP32 CPU text tower (tools/reference/spread.py --parts text --case text=C) from that CPU-lane job; compared outside the job",
+ "cases": {
+  "C": {
+   "ref_notes": {
+    "case": "C",
+    "name": "t2i-1664x928-long",
+    "kind": "t2i",
+    "seed": "7",
+    "width": 1664,
+    "height": 928,
+    "steps": 12,
+    "n_text": 1451,
+    "n_ref": 0,
+    "n_img": 6032,
+    "cond_len": 1451,
+    "seq_len": 7483,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "torch": "2.13.0+rocm10.1.0",
+    "oracle": "FP32 CPU (official modules, FP32 weights upcast from BF16, FP32 activations)"
+   },
+   "ext_notes": {
+    "case": "C",
+    "name": "t2i-1664x928-long",
+    "kind": "t2i",
+    "seed": "7",
+    "width": 1664,
+    "height": 928,
+    "steps": 12,
+    "n_text": 1451,
+    "n_ref": 0,
+    "n_img": 6032,
+    "cond_len": 1451,
+    "seq_len": 7483,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "capture_code_commit": "6071fe0a883e7fa763213238e547185839a9ecc5",
+    "dtype": "bfloat16 weights and activations; dumps are float32 copies",
+    "torch": "2.13.0+rocm10.1.0",
+    "device": "AMD Radeon 8060S Graphics",
+    "vae_sdpa": "math (sdpa_kernel([SDPBackend.MATH]) around the VAE encoder and decoder)",
+    "noise": "torch.Generator('cpu').manual_seed(seed); torch.randn((1, n_img, 128), float32) moved to the device"
+   },
+   "checks": [
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap00",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.003895582002437635,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap01",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.00567649463032167,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap02",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.027391992113971496,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap03",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02713476307156467,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap04",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.026894948379110908,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap05",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02616395558871927,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap06",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02618193073135007,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap07",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.026676702254985245,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap08",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.028971351759922485,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap09",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.031156335744432394,
+     "status": "fail"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap10",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.03237910744583775,
+     "status": "fail"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap11",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.031725254939372116,
+     "status": "fail"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap12",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.045008067528246924,
+     "status": "fail"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap00",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999924124159706,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap01",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999838893882351,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap02",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999938460439315,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap03",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999920353759785,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap04",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999889956839082,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap05",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999855251460024,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap06",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.999943040125072,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap07",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999109536322146,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap08",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9997711593214381,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap09",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9996257543808876,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap10",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9995099562717481,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap11",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9995035105097271,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap12",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9989871154200063,
+     "status": "fail"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer00.out",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.003895582601939935,
+     "status": "pass"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer17.out",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.0007096429157449149,
+     "status": "pass"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer35.out",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.004954528045991532,
+     "status": "pass"
+    },
+    {
+     "id": "cond",
+     "dump": "dit.cond",
+     "rows": "all",
+     "shape": [
+      1,
+      1451,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.0017542589361617068,
+     "status": "pass"
+    }
+   ]
+  }
+ },
+ "status": "recorded"
+}

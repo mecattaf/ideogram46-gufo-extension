@@ -1,0 +1,26 @@
+{
+ "schema": "gufo-benchmarks/2",
+ "model": {
+  "id": "ideogram-4.6-dev",
+  "name": "Ideogram 4.6 dev (ideogram46 extension)",
+  "short": "Ideogram 4.6",
+  "category": "image",
+  "class": "studio",
+  "summary": "Ideogram 4.6 dev text-to-image and edits through `gufo serve image` and the ideogram46 extension: the Qwen3-VL language model as text encoder (13 hidden-state taps), a 34-block DiT with fused head_dim-256 flash attention, the 12-step Euler schedule and the VAE, official BF16 weights.",
+  "format": "Official BF16 safetensors",
+  "variants": {
+   "default": {
+    "label": "Ideogram 4.6 dev"
+   }
+  }
+ },
+ "hosts": {},
+ "engines": {
+  "gufo": {
+   "name": "Gufo",
+   "role": "subject"
+  }
+ },
+ "runs": {},
+ "suites": []
+}

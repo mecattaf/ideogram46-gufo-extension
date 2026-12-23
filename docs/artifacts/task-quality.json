@@ -1,0 +1,136 @@
+{
+ "format": "ideogram46-task-quality/1",
+ "evidence": "measured; agent read",
+ "what": "six typography-heavy JSON captions (tests/fixtures/task-quality.json) rendered through gufo serve image; an agent read each image and checked every requested string",
+ "commit": "0d7a4f3",
+ "kit_out": "ideogram46-serve-20261222T231928Z",
+ "attention": "fused (default)",
+ "result": {
+  "images": 6,
+  "images_all_strings_correct": 6,
+  "strings": 18,
+  "strings_correct": 18
+ },
+ "images": [
+  {
+   "id": "bakery-chalkboard",
+   "size": "1024x1024",
+   "seed": 101,
+   "steps": 12,
+   "strings": [
+    "MORNING BAKERY",
+    "SOURDOUGH",
+    "RYE LOAF",
+    "CROISSANTS"
+   ],
+   "strings_correct": 4,
+   "agent_read": "MORNING BAKERY (white chalk, underlined), SOURDOUGH, RYE LOAF, CROISSANTS (orange): all correct",
+   "png_sha256": "b1b2aea54b46aa2eca9a78b86c19f71a5a53778f0a9fd26b049d0dc972b06eca",
+   "server_ms": {
+    "prompt_ms": 219.466,
+    "denoise_ms": 37302.0,
+    "vae_ms": 856.861,
+    "total_ms": 38414.0
+   }
+  },
+  {
+   "id": "book-cover",
+   "size": "768x1344",
+   "seed": 202,
+   "steps": 12,
+   "strings": [
+    "THE QUIET HARBOR",
+    "A NOVEL",
+    "Second Edition"
+   ],
+   "strings_correct": 3,
+   "agent_read": "THE QUIET HARBOR (two lines, serif), A NOVEL (orange, spaced), Second Edition (italic): all correct",
+   "png_sha256": "a0d939690dab02d29aacc05509df15398c46aa436580d4932b19336b91f44ca1",
+   "server_ms": {
+    "prompt_ms": 222.424,
+    "denoise_ms": 35886.2,
+    "vae_ms": 863.402,
+    "total_ms": 37007.4
+   }
+  },
+  {
+   "id": "street-sign",
+   "size": "1024x1024",
+   "seed": 303,
+   "steps": 12,
+   "strings": [
+    "MAPLE AVENUE",
+    "ONE WAY"
+   ],
+   "strings_correct": 2,
+   "agent_read": "MAPLE AVENUE (green sign), ONE WAY (black and white, arrow right): all correct",
+   "png_sha256": "516dca8af7881efe302b52a519c5b6f36ddb3ba452434c2166c6a136ed657f07",
+   "server_ms": {
+    "prompt_ms": 169.043,
+    "denoise_ms": 35763.3,
+    "vae_ms": 858.737,
+    "total_ms": 36826.4
+   }
+  },
+  {
+   "id": "honey-label",
+   "size": "1024x1024",
+   "seed": 404,
+   "steps": 12,
+   "strings": [
+    "Wildflower Honey",
+    "RAW & UNFILTERED",
+    "NET WT 12 OZ"
+   ],
+   "strings_correct": 3,
+   "agent_read": "Wildflower Honey (script), RAW & UNFILTERED, NET WT 12 OZ: all correct; small unreadable text at the label edges, not requested",
+   "png_sha256": "924acd5f7e5ebdbd86411db29aae70788cf1a1f1b6c6e57e425adbed82a8e379",
+   "server_ms": {
+    "prompt_ms": 170.453,
+    "denoise_ms": 35993.5,
+    "vae_ms": 856.913,
+    "total_ms": 37056.4
+   }
+  },
+  {
+   "id": "concert-poster",
+   "size": "768x1344",
+   "seed": 505,
+   "steps": 12,
+   "strings": [
+    "NIGHT SKY ORCHESTRA",
+    "LIVE AT THE OBSERVATORY",
+    "OCTOBER 3"
+   ],
+   "strings_correct": 3,
+   "agent_read": "NIGHT SKY ORCHESTRA (yellow, two lines), LIVE AT THE OBSERVATORY (blue), OCTOBER 3 (orange): all correct",
+   "png_sha256": "0f68b2c37873bcd23c128c04e4edb7f682e5e62c4609a427b7c4c853136d3fa6",
+   "server_ms": {
+    "prompt_ms": 220.974,
+    "denoise_ms": 35861.2,
+    "vae_ms": 846.747,
+    "total_ms": 36964.2
+   }
+  },
+  {
+   "id": "lemonade-banner",
+   "size": "1344x768",
+   "seed": 606,
+   "steps": 12,
+   "strings": [
+    "FRESH LEMONADE",
+    "ICE COLD",
+    "OPEN TODAY"
+   ],
+   "strings_correct": 3,
+   "agent_read": "FRESH LEMONADE (red banner), ICE COLD (teal), OPEN TODAY (red): all correct; two glasses instead of the three the caption asks for",
+   "png_sha256": "5d2eb4f0c81aa87e2db4d230543392c659dd7f317a20596084c33ed23c0ecf96",
+   "server_ms": {
+    "prompt_ms": 224.17,
+    "denoise_ms": 35888.1,
+    "vae_ms": 909.544,
+    "total_ms": 37057.0
+   }
+  }
+ ]
+}

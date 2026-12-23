@@ -1,0 +1,77 @@
+{
+ "format": "ideogram46-spread-trajectory/1",
+ "evidence": "reference spread (BF16 GPU vs FP32 CPU)",
+ "case": "B",
+ "what": "the official pipeline in BF16 on the GPU against the same pipeline in FP32 on the CPU (FP32 text tower, FP32 transformer for all 12 steps, FP32 VAE), same token ids, same noise, same t values",
+ "kit_out": "ideogram46-ref-spread-step-20261222T213938Z",
+ "per_latent": [
+  {
+   "dump": "sample.z.12",
+   "rel_l2": 0.0,
+   "cosine": 1.0
+  },
+  {
+   "dump": "sample.z.11",
+   "rel_l2": 0.0002,
+   "cosine": 1.0
+  },
+  {
+   "dump": "sample.z.10",
+   "rel_l2": 0.0007,
+   "cosine": 1.0
+  },
+  {
+   "dump": "sample.z.09",
+   "rel_l2": 0.0047,
+   "cosine": 0.99999
+  },
+  {
+   "dump": "sample.z.08",
+   "rel_l2": 0.0113,
+   "cosine": 0.99994
+  },
+  {
+   "dump": "sample.z.07",
+   "rel_l2": 0.0223,
+   "cosine": 0.99975
+  },
+  {
+   "dump": "sample.z.06",
+   "rel_l2": 0.0387,
+   "cosine": 0.99925
+  },
+  {
+   "dump": "sample.z.05",
+   "rel_l2": 0.063,
+   "cosine": 0.99802
+  },
+  {
+   "dump": "sample.z.04",
+   "rel_l2": 0.0981,
+   "cosine": 0.99519
+  },
+  {
+   "dump": "sample.z.03",
+   "rel_l2": 0.1425,
+   "cosine": 0.98985
+  },
+  {
+   "dump": "sample.z.02",
+   "rel_l2": 0.1827,
+   "cosine": 0.98331
+  },
+  {
+   "dump": "sample.z.01",
+   "rel_l2": 0.2041,
+   "cosine": 0.97917
+  },
+  {
+   "dump": "sample.z.00",
+   "rel_l2": 0.2099,
+   "cosine": 0.97798
+  }
+ ],
+ "single_step_matched_input": "see spread-G8.json (case A): v rel L2 0.0152 first step, 0.0104 last step",
+ "image_psnr_u8": 30.1,
+ "reading": "the per-step velocity error is about 1 to 1.5 percent; the trajectory amplifies it from the fifth step on, to rel L2 0.21 and cosine 0.978 at the final latent. The FP32 image shows the same fox, pose, light and framing; the differences are in fur and snow detail. G10 (cosine >= 0.995, rel L2 <= 0.10) is therefore tighter than the reference's own precision spread; the restate rule's limits are cosine >= 0.956 and rel L2 <= 0.42."
+}

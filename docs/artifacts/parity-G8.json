@@ -1,0 +1,179 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G8",
+ "stage": "full step, matched input",
+ "what": "first and last step with the reference dit.cond (or features), z and t; velocity on the image tokens",
+ "mode": "parity",
+ "evidence": "measured",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "commit": "792468797f045b93e108be7a0fa7e50ac9d5d4c2",
+ "tag": "integrate-base",
+ "kit_out": "ideogram46-ladder-stages-20261222T221848Z",
+ "command": "ideogram46_parity dit --model <snapshot> --ref <reference dumps>/A --attention generic --gates g7,g8,loop",
+ "thresholds": [
+  {
+   "id": "v_rel_l2",
+   "dumps": [
+    "dit.v.first",
+    "dit.v.last"
+   ],
+   "rows": "all",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.03
+  },
+  {
+   "id": "v_cosine",
+   "dumps": [
+    "dit.v.first",
+    "dit.v.last"
+   ],
+   "rows": "all",
+   "metric": "cosine",
+   "op": ">=",
+   "threshold": 0.9995
+  }
+ ],
+ "status": "pass",
+ "cases": {
+  "A": {
+   "gates": [
+    {
+     "id": "G8:first",
+     "status": "pass",
+     "detail": {
+      "velocity_image_tokens": {
+       "rel_l2": 0.00958571,
+       "cosine": 0.999954,
+       "max_abs": 0.375,
+       "count": 524288,
+       "nonfinite": 0
+      },
+      "threshold": {
+       "rel_l2": 0.03,
+       "cosine": 0.9995
+      },
+      "t": 0.000123395,
+      "step_s": 5.83142
+     }
+    },
+    {
+     "id": "G8:last",
+     "status": "pass",
+     "detail": {
+      "velocity_image_tokens": {
+       "rel_l2": 0.00706823,
+       "cosine": 0.999975,
+       "max_abs": 0.0649414,
+       "count": 524288,
+       "nonfinite": 0
+      },
+      "threshold": {
+       "rel_l2": 0.03,
+       "cosine": 0.9995
+      },
+      "t": 0.819825,
+      "step_s": 5.71721
+     }
+    }
+   ]
+  }
+ },
+ "dit_info": {
+  "layout": {
+   "width": 1024,
+   "height": 1024,
+   "n_text": 451,
+   "n_img": 4096
+  },
+  "attention": "generic",
+  "info": {
+   "load_s": 3.7033,
+   "t_source": "reference sample.ts",
+   "schedule_source": "reference sample.ts",
+   "host_schedule_vs_reference_max_abs": 0,
+   "t_first": 0.000123395,
+   "t_last": 0.819825,
+   "rope_cos_vs_reference": {
+    "rel_l2": 2.73458e-08,
+    "cosine": 1,
+    "max_abs": 5.96046e-08,
+    "count": 1164032,
+    "nonfinite": 0
+   },
+   "rope_sin_vs_reference": {
+    "rel_l2": 3.03075e-08,
+    "cosine": 1,
+    "max_abs": 5.96046e-08,
+    "count": 1164032,
+    "nonfinite": 0
+   },
+   "rope_ours_source": "host DitRopeTables()",
+   "rope_source": "reference dit.rope.{cos,sin}",
+   "prepare_cond_vs_reference": {
+    "rel_l2": 0.000114658,
+    "cosine": 1,
+    "max_abs": 0.00195312,
+    "count": 2078208,
+    "nonfinite": 0
+   },
+   "cond_source": "reference dit.cond (matched)",
+   "t_emb_vs_reference": {
+    "rel_l2": 0.000249988,
+    "cosine": 1,
+    "max_abs": 0.25,
+    "count": 4608,
+    "nonfinite": 0
+   },
+   "adaln_vs_reference": {
+    "rel_l2": 1.5988e-16,
+    "cosine": 1,
+    "max_abs": 9.59233e-14,
+    "count": 512,
+    "nonfinite": 0
+   },
+   "t_emb.last_vs_reference": {
+    "rel_l2": 0.000256006,
+    "cosine": 1,
+    "max_abs": 0.03125,
+    "count": 4608,
+    "nonfinite": 0
+   },
+   "adaln.last_vs_reference": {
+    "rel_l2": 3.37934e-06,
+    "cosine": 1,
+    "max_abs": 0.000976562,
+    "count": 512,
+    "nonfinite": 0
+   },
+   "adaln_first_source": "reference dit.adaln",
+   "adaln_last_source": "reference dit.adaln.last",
+   "tokens0_vs_reference": {
+    "rel_l2": 0,
+    "cosine": 1,
+    "max_abs": 0,
+    "count": 20952576,
+    "nonfinite": 0
+   }
+  },
+  "loop": [
+   {
+    "id": "loop",
+    "status": "pass",
+    "detail": {
+     "steps": 12,
+     "nonfinite": 0,
+     "sample_s": 69.7383,
+     "s_per_step": 5.81152,
+     "final_z_vs_reference_informative": {
+      "rel_l2": 0.0131977,
+      "cosine": 0.999913,
+      "max_abs": 0.420482,
+      "count": 524288,
+      "nonfinite": 0
+     }
+    }
+   }
+  ]
+ }
+}

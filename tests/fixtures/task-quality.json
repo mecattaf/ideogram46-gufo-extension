@@ -1,0 +1,570 @@
+{
+ "format": "ideogram46-task-quality/1",
+ "note": "Six typography-heavy JSON captions written for this extension's task-quality check (PLAN section 6). Captions follow the key order of the official caption schema; the prompt is the caption serialized with separators (',', ':') and ensure_ascii=False. An agent reads each rendered image and records whether every string in `strings` is rendered correctly. All six pass the official CaptionVerifier (ideogram-oss/ideogram4.6 at 8d4685de, verify() returns no warnings).",
+ "captions": [
+  {
+   "id": "bakery-chalkboard",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 101,
+   "strings": [
+    "MORNING BAKERY",
+    "SOURDOUGH",
+    "RYE LOAF",
+    "CROISSANTS"
+   ],
+   "caption": {
+    "high_level_description": "A hand-lettered chalkboard menu hanging on a brick wall inside a small bakery, with a title and three menu lines.",
+    "style_description": {
+     "aesthetics": "rustic, warm, handmade, tidy",
+     "lighting": "soft warm light from the left, gentle falloff",
+     "medium": "illustration",
+     "art_style": "realistic chalk lettering on a slate board with a light chalk dust texture",
+     "color_palette": [
+      "#2B2B2B",
+      "#F5F1E6",
+      "#B5651D",
+      "#8C3B2A"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A red brick wall with a wooden shelf below the board holding two round loaves of bread.",
+     "elements": [
+      {
+       "type": "obj",
+       "bbox": [
+        90,
+        150,
+        760,
+        850
+       ],
+       "desc": "A black slate chalkboard in a plain wooden frame, hung straight on the wall.",
+       "color_palette": [
+        "#2B2B2B",
+        "#8B5A2B"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        140,
+        220,
+        270,
+        780
+       ],
+       "text": "MORNING BAKERY",
+       "desc": "The title in large white chalk capital letters with a thin underline.",
+       "color_palette": [
+        "#F5F1E6"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        330,
+        260,
+        410,
+        740
+       ],
+       "text": "SOURDOUGH",
+       "desc": "First menu line in white chalk capitals, centered.",
+       "color_palette": [
+        "#F5F1E6"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        450,
+        260,
+        530,
+        740
+       ],
+       "text": "RYE LOAF",
+       "desc": "Second menu line in white chalk capitals, centered.",
+       "color_palette": [
+        "#F5F1E6"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        570,
+        260,
+        650,
+        740
+       ],
+       "text": "CROISSANTS",
+       "desc": "Third menu line in pale orange chalk capitals, centered.",
+       "color_palette": [
+        "#F2B279"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        780,
+        250,
+        950,
+        750
+       ],
+       "desc": "Two round crusty loaves of bread on a wooden shelf.",
+       "color_palette": [
+        "#B5651D",
+        "#8B5A2B"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A hand-lettered chalkboard menu hanging on a brick wall inside a small bakery, with a title and three menu lines.\",\"style_description\":{\"aesthetics\":\"rustic, warm, handmade, tidy\",\"lighting\":\"soft warm light from the left, gentle falloff\",\"medium\":\"illustration\",\"art_style\":\"realistic chalk lettering on a slate board with a light chalk dust texture\",\"color_palette\":[\"#2B2B2B\",\"#F5F1E6\",\"#B5651D\",\"#8C3B2A\"]},\"compositional_deconstruction\":{\"background\":\"A red brick wall with a wooden shelf below the board holding two round loaves of bread.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[90,150,760,850],\"desc\":\"A black slate chalkboard in a plain wooden frame, hung straight on the wall.\",\"color_palette\":[\"#2B2B2B\",\"#8B5A2B\"]},{\"type\":\"text\",\"bbox\":[140,220,270,780],\"text\":\"MORNING BAKERY\",\"desc\":\"The title in large white chalk capital letters with a thin underline.\",\"color_palette\":[\"#F5F1E6\"]},{\"type\":\"text\",\"bbox\":[330,260,410,740],\"text\":\"SOURDOUGH\",\"desc\":\"First menu line in white chalk capitals, centered.\",\"color_palette\":[\"#F5F1E6\"]},{\"type\":\"text\",\"bbox\":[450,260,530,740],\"text\":\"RYE LOAF\",\"desc\":\"Second menu line in white chalk capitals, centered.\",\"color_palette\":[\"#F5F1E6\"]},{\"type\":\"text\",\"bbox\":[570,260,650,740],\"text\":\"CROISSANTS\",\"desc\":\"Third menu line in pale orange chalk capitals, centered.\",\"color_palette\":[\"#F2B279\"]},{\"type\":\"obj\",\"bbox\":[780,250,950,750],\"desc\":\"Two round crusty loaves of bread on a wooden shelf.\",\"color_palette\":[\"#B5651D\",\"#8B5A2B\"]}]}}"
+  },
+  {
+   "id": "book-cover",
+   "width": 768,
+   "height": 1344,
+   "steps": 12,
+   "seed": 202,
+   "strings": [
+    "THE QUIET HARBOR",
+    "A NOVEL",
+    "Second Edition"
+   ],
+   "caption": {
+    "high_level_description": "A minimalist book cover for a novel, with a large title, a small subtitle and a simple illustration of a lighthouse at dusk.",
+    "style_description": {
+     "aesthetics": "calm, elegant, minimal, literary",
+     "lighting": "flat even lighting",
+     "medium": "graphic_design",
+     "art_style": "flat vector illustration with soft gradients and generous empty space",
+     "color_palette": [
+      "#1F3A5F",
+      "#F4E9D8",
+      "#E07A5F",
+      "#3D405B"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A deep blue gradient sky fading to a pale cream horizon over a calm sea.",
+     "elements": [
+      {
+       "type": "text",
+       "bbox": [
+        80,
+        100,
+        260,
+        900
+       ],
+       "text": "THE QUIET HARBOR",
+       "desc": "The title in large elegant serif capital letters, cream, on two lines, centered at the top.",
+       "color_palette": [
+        "#F4E9D8"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        280,
+        250,
+        330,
+        750
+       ],
+       "text": "A NOVEL",
+       "desc": "A small subtitle in spaced-out sans-serif capitals below the title.",
+       "color_palette": [
+        "#E07A5F"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        420,
+        380,
+        850,
+        620
+       ],
+       "desc": "A slender white lighthouse with a red band on a small rocky island, its lamp glowing softly.",
+       "color_palette": [
+        "#F4E9D8",
+        "#E07A5F",
+        "#3D405B"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        900,
+        300,
+        950,
+        700
+       ],
+       "text": "Second Edition",
+       "desc": "A short line in small italic serif letters at the bottom edge.",
+       "color_palette": [
+        "#F4E9D8"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A minimalist book cover for a novel, with a large title, a small subtitle and a simple illustration of a lighthouse at dusk.\",\"style_description\":{\"aesthetics\":\"calm, elegant, minimal, literary\",\"lighting\":\"flat even lighting\",\"medium\":\"graphic_design\",\"art_style\":\"flat vector illustration with soft gradients and generous empty space\",\"color_palette\":[\"#1F3A5F\",\"#F4E9D8\",\"#E07A5F\",\"#3D405B\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue gradient sky fading to a pale cream horizon over a calm sea.\",\"elements\":[{\"type\":\"text\",\"bbox\":[80,100,260,900],\"text\":\"THE QUIET HARBOR\",\"desc\":\"The title in large elegant serif capital letters, cream, on two lines, centered at the top.\",\"color_palette\":[\"#F4E9D8\"]},{\"type\":\"text\",\"bbox\":[280,250,330,750],\"text\":\"A NOVEL\",\"desc\":\"A small subtitle in spaced-out sans-serif capitals below the title.\",\"color_palette\":[\"#E07A5F\"]},{\"type\":\"obj\",\"bbox\":[420,380,850,620],\"desc\":\"A slender white lighthouse with a red band on a small rocky island, its lamp glowing softly.\",\"color_palette\":[\"#F4E9D8\",\"#E07A5F\",\"#3D405B\"]},{\"type\":\"text\",\"bbox\":[900,300,950,700],\"text\":\"Second Edition\",\"desc\":\"A short line in small italic serif letters at the bottom edge.\",\"color_palette\":[\"#F4E9D8\"]}]}}"
+  },
+  {
+   "id": "street-sign",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 303,
+   "strings": [
+    "MAPLE AVENUE",
+    "ONE WAY"
+   ],
+   "caption": {
+    "high_level_description": "A photograph of two street signs on a metal pole at a quiet residential corner on a sunny afternoon.",
+    "style_description": {
+     "aesthetics": "crisp, clean, everyday, documentary",
+     "lighting": "bright afternoon sun from the right with soft shadows",
+     "photo": "50mm lens, f/5.6, sharp focus on the signs",
+     "medium": "photograph",
+     "color_palette": [
+      "#1E6B3A",
+      "#FFFFFF",
+      "#87CEEB",
+      "#2F2F2F"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A clear blue sky with a few leafy tree branches at the edges and the roofs of houses below.",
+     "elements": [
+      {
+       "type": "obj",
+       "bbox": [
+        100,
+        470,
+        1000,
+        530
+       ],
+       "desc": "A grey metal sign pole rising from the bottom of the image.",
+       "color_palette": [
+        "#808080"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        150,
+        200,
+        280,
+        800
+       ],
+       "text": "MAPLE AVENUE",
+       "desc": "A green rectangular street name sign with white capital letters and a thin white border.",
+       "color_palette": [
+        "#1E6B3A",
+        "#FFFFFF"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        330,
+        300,
+        430,
+        700
+       ],
+       "text": "ONE WAY",
+       "desc": "A black and white one way sign with an arrow pointing right, below the street name sign.",
+       "color_palette": [
+        "#2F2F2F",
+        "#FFFFFF"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A photograph of two street signs on a metal pole at a quiet residential corner on a sunny afternoon.\",\"style_description\":{\"aesthetics\":\"crisp, clean, everyday, documentary\",\"lighting\":\"bright afternoon sun from the right with soft shadows\",\"photo\":\"50mm lens, f/5.6, sharp focus on the signs\",\"medium\":\"photograph\",\"color_palette\":[\"#1E6B3A\",\"#FFFFFF\",\"#87CEEB\",\"#2F2F2F\"]},\"compositional_deconstruction\":{\"background\":\"A clear blue sky with a few leafy tree branches at the edges and the roofs of houses below.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[100,470,1000,530],\"desc\":\"A grey metal sign pole rising from the bottom of the image.\",\"color_palette\":[\"#808080\"]},{\"type\":\"text\",\"bbox\":[150,200,280,800],\"text\":\"MAPLE AVENUE\",\"desc\":\"A green rectangular street name sign with white capital letters and a thin white border.\",\"color_palette\":[\"#1E6B3A\",\"#FFFFFF\"]},{\"type\":\"text\",\"bbox\":[330,300,430,700],\"text\":\"ONE WAY\",\"desc\":\"A black and white one way sign with an arrow pointing right, below the street name sign.\",\"color_palette\":[\"#2F2F2F\",\"#FFFFFF\"]}]}}"
+  },
+  {
+   "id": "honey-label",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 404,
+   "strings": [
+    "Wildflower Honey",
+    "RAW & UNFILTERED",
+    "NET WT 12 OZ"
+   ],
+   "caption": {
+    "high_level_description": "A product photograph of a glass jar of honey with a paper label, standing on a light wooden table.",
+    "style_description": {
+     "aesthetics": "warm, natural, artisanal, clean",
+     "lighting": "soft window light from the left, gentle highlights on the glass",
+     "photo": "85mm lens, f/4, shallow depth of field",
+     "medium": "photograph",
+     "color_palette": [
+      "#E0A526",
+      "#FFF8E7",
+      "#5A3E1B",
+      "#C9B79C"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A light oak table top and a softly blurred kitchen background in cream tones.",
+     "elements": [
+      {
+       "type": "obj",
+       "bbox": [
+        150,
+        270,
+        900,
+        730
+       ],
+       "desc": "A round glass jar full of golden honey with a gold metal lid.",
+       "color_palette": [
+        "#E0A526",
+        "#C9A227"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        430,
+        320,
+        520,
+        680
+       ],
+       "text": "Wildflower Honey",
+       "desc": "The product name in brown script lettering on a cream paper label around the jar.",
+       "color_palette": [
+        "#5A3E1B"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        540,
+        340,
+        590,
+        660
+       ],
+       "text": "RAW & UNFILTERED",
+       "desc": "A small line of brown sans-serif capitals below the product name.",
+       "color_palette": [
+        "#5A3E1B"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        620,
+        380,
+        660,
+        620
+       ],
+       "text": "NET WT 12 OZ",
+       "desc": "Very small brown capitals near the bottom of the label.",
+       "color_palette": [
+        "#5A3E1B"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A product photograph of a glass jar of honey with a paper label, standing on a light wooden table.\",\"style_description\":{\"aesthetics\":\"warm, natural, artisanal, clean\",\"lighting\":\"soft window light from the left, gentle highlights on the glass\",\"photo\":\"85mm lens, f/4, shallow depth of field\",\"medium\":\"photograph\",\"color_palette\":[\"#E0A526\",\"#FFF8E7\",\"#5A3E1B\",\"#C9B79C\"]},\"compositional_deconstruction\":{\"background\":\"A light oak table top and a softly blurred kitchen background in cream tones.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[150,270,900,730],\"desc\":\"A round glass jar full of golden honey with a gold metal lid.\",\"color_palette\":[\"#E0A526\",\"#C9A227\"]},{\"type\":\"text\",\"bbox\":[430,320,520,680],\"text\":\"Wildflower Honey\",\"desc\":\"The product name in brown script lettering on a cream paper label around the jar.\",\"color_palette\":[\"#5A3E1B\"]},{\"type\":\"text\",\"bbox\":[540,340,590,660],\"text\":\"RAW & UNFILTERED\",\"desc\":\"A small line of brown sans-serif capitals below the product name.\",\"color_palette\":[\"#5A3E1B\"]},{\"type\":\"text\",\"bbox\":[620,380,660,620],\"text\":\"NET WT 12 OZ\",\"desc\":\"Very small brown capitals near the bottom of the label.\",\"color_palette\":[\"#5A3E1B\"]}]}}"
+  },
+  {
+   "id": "concert-poster",
+   "width": 768,
+   "height": 1344,
+   "steps": 12,
+   "seed": 505,
+   "strings": [
+    "NIGHT SKY ORCHESTRA",
+    "LIVE AT THE OBSERVATORY",
+    "OCTOBER 3"
+   ],
+   "caption": {
+    "high_level_description": "A poster for an outdoor night concert at an observatory, with a large title, a venue line and a date.",
+    "style_description": {
+     "aesthetics": "dreamy, bold, cosmic, modern",
+     "lighting": "glowing light from the stars and the observatory dome",
+     "medium": "graphic_design",
+     "art_style": "screen-printed poster with bold shapes, halftone texture and a limited palette",
+     "color_palette": [
+      "#0B1D3A",
+      "#F2C14E",
+      "#F78154",
+      "#4D9DE0"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A dark navy night sky full of small stars above a hill with an observatory dome.",
+     "elements": [
+      {
+       "type": "text",
+       "bbox": [
+        60,
+        80,
+        300,
+        920
+       ],
+       "text": "NIGHT SKY ORCHESTRA",
+       "desc": "The title in very large bold condensed sans-serif capitals, yellow, on three lines at the top.",
+       "color_palette": [
+        "#F2C14E"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        420,
+        200,
+        800,
+        800
+       ],
+       "desc": "A white observatory dome with an open slit and a telescope pointing at a large orange full moon.",
+       "color_palette": [
+        "#FFFFFF",
+        "#F78154"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        830,
+        120,
+        890,
+        880
+       ],
+       "text": "LIVE AT THE OBSERVATORY",
+       "desc": "A venue line in medium sans-serif capitals, light blue, centered below the dome.",
+       "color_palette": [
+        "#4D9DE0"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        910,
+        300,
+        970,
+        700
+       ],
+       "text": "OCTOBER 3",
+       "desc": "The date in bold orange capitals at the bottom.",
+       "color_palette": [
+        "#F78154"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A poster for an outdoor night concert at an observatory, with a large title, a venue line and a date.\",\"style_description\":{\"aesthetics\":\"dreamy, bold, cosmic, modern\",\"lighting\":\"glowing light from the stars and the observatory dome\",\"medium\":\"graphic_design\",\"art_style\":\"screen-printed poster with bold shapes, halftone texture and a limited palette\",\"color_palette\":[\"#0B1D3A\",\"#F2C14E\",\"#F78154\",\"#4D9DE0\"]},\"compositional_deconstruction\":{\"background\":\"A dark navy night sky full of small stars above a hill with an observatory dome.\",\"elements\":[{\"type\":\"text\",\"bbox\":[60,80,300,920],\"text\":\"NIGHT SKY ORCHESTRA\",\"desc\":\"The title in very large bold condensed sans-serif capitals, yellow, on three lines at the top.\",\"color_palette\":[\"#F2C14E\"]},{\"type\":\"obj\",\"bbox\":[420,200,800,800],\"desc\":\"A white observatory dome with an open slit and a telescope pointing at a large orange full moon.\",\"color_palette\":[\"#FFFFFF\",\"#F78154\"]},{\"type\":\"text\",\"bbox\":[830,120,890,880],\"text\":\"LIVE AT THE OBSERVATORY\",\"desc\":\"A venue line in medium sans-serif capitals, light blue, centered below the dome.\",\"color_palette\":[\"#4D9DE0\"]},{\"type\":\"text\",\"bbox\":[910,300,970,700],\"text\":\"OCTOBER 3\",\"desc\":\"The date in bold orange capitals at the bottom.\",\"color_palette\":[\"#F78154\"]}]}}"
+  },
+  {
+   "id": "lemonade-banner",
+   "width": 1344,
+   "height": 768,
+   "steps": 12,
+   "seed": 606,
+   "strings": [
+    "FRESH LEMONADE",
+    "ICE COLD",
+    "OPEN TODAY"
+   ],
+   "caption": {
+    "high_level_description": "A cheerful painted wooden lemonade stand on a summer lawn, with a banner across the top and a small sign on the counter.",
+    "style_description": {
+     "aesthetics": "sunny, playful, bright, friendly",
+     "lighting": "bright midday sunlight with soft shadows",
+     "medium": "illustration",
+     "art_style": "colorful children's book illustration with clean outlines and flat colors",
+     "color_palette": [
+      "#FFE066",
+      "#F25F5C",
+      "#70C1B3",
+      "#FFFFFF"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A green lawn with a white picket fence and a clear blue summer sky.",
+     "elements": [
+      {
+       "type": "obj",
+       "bbox": [
+        200,
+        150,
+        900,
+        850
+       ],
+       "desc": "A small wooden stand painted white and yellow with a striped red and white awning.",
+       "color_palette": [
+        "#FFFFFF",
+        "#FFE066",
+        "#F25F5C"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        90,
+        200,
+        230,
+        800
+       ],
+       "text": "FRESH LEMONADE",
+       "desc": "A long banner across the top of the stand with large red painted capital letters.",
+       "color_palette": [
+        "#F25F5C"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        560,
+        300,
+        640,
+        520
+       ],
+       "text": "ICE COLD",
+       "desc": "A small hand-painted sign leaning on the counter, teal capitals.",
+       "color_palette": [
+        "#70C1B3"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        560,
+        560,
+        640,
+        760
+       ],
+       "text": "OPEN TODAY",
+       "desc": "A second small sign on the counter, red capitals.",
+       "color_palette": [
+        "#F25F5C"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        450,
+        600,
+        560,
+        720
+       ],
+       "desc": "A glass pitcher of lemonade with lemon slices and three glasses.",
+       "color_palette": [
+        "#FFE066"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A cheerful painted wooden lemonade stand on a summer lawn, with a banner across the top and a small sign on the counter.\",\"style_description\":{\"aesthetics\":\"sunny, playful, bright, friendly\",\"lighting\":\"bright midday sunlight with soft shadows\",\"medium\":\"illustration\",\"art_style\":\"colorful children's book illustration with clean outlines and flat colors\",\"color_palette\":[\"#FFE066\",\"#F25F5C\",\"#70C1B3\",\"#FFFFFF\"]},\"compositional_deconstruction\":{\"background\":\"A green lawn with a white picket fence and a clear blue summer sky.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[200,150,900,850],\"desc\":\"A small wooden stand painted white and yellow with a striped red and white awning.\",\"color_palette\":[\"#FFFFFF\",\"#FFE066\",\"#F25F5C\"]},{\"type\":\"text\",\"bbox\":[90,200,230,800],\"text\":\"FRESH LEMONADE\",\"desc\":\"A long banner across the top of the stand with large red painted capital letters.\",\"color_palette\":[\"#F25F5C\"]},{\"type\":\"text\",\"bbox\":[560,300,640,520],\"text\":\"ICE COLD\",\"desc\":\"A small hand-painted sign leaning on the counter, teal capitals.\",\"color_palette\":[\"#70C1B3\"]},{\"type\":\"text\",\"bbox\":[560,560,640,760],\"text\":\"OPEN TODAY\",\"desc\":\"A second small sign on the counter, red capitals.\",\"color_palette\":[\"#F25F5C\"]},{\"type\":\"obj\",\"bbox\":[450,600,560,720],\"desc\":\"A glass pitcher of lemonade with lemon slices and three glasses.\",\"color_palette\":[\"#FFE066\"]}]}}"
+  }
+ ]
+}

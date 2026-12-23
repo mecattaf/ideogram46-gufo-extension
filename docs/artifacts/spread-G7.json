@@ -1,0 +1,178 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G7",
+ "stage": "one block, matched input",
+ "what": "blocks 0, 16, 33 at the first step and block 16 at the last step, each run on the reference block input",
+ "mode": "spread",
+ "evidence": "reference spread (BF16 GPU vs FP32 CPU)",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "written_utc": "2026-12-22T21:37:22Z",
+ "kit_out": "ideogram46-ref-spread-20261222T213535Z",
+ "cases": {
+  "A": {
+   "ref_notes": {
+    "case": "A",
+    "name": "t2i-1024-json",
+    "kind": "t2i",
+    "seed": "46",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 451,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 451,
+    "seq_len": 4547,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "torch": "2.13.0+rocm10.1.0",
+    "oracle": "FP32 CPU (official modules, FP32 weights upcast from BF16, FP32 activations)"
+   },
+   "ext_notes": {
+    "case": "A",
+    "name": "t2i-1024-json",
+    "kind": "t2i",
+    "seed": "46",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 451,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 451,
+    "seq_len": 4547,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "capture_code_commit": "6071fe0a883e7fa763213238e547185839a9ecc5",
+    "dtype": "bfloat16 weights and activations; dumps are float32 copies",
+    "torch": "2.13.0+rocm10.1.0",
+    "device": "AMD Radeon 8060S Graphics",
+    "vae_sdpa": "math (sdpa_kernel([SDPBackend.MATH]) around the VAE encoder and decoder)",
+    "noise": "torch.Generator('cpu').manual_seed(seed); torch.randn((1, n_img, 128), float32) moved to the device"
+   },
+   "checks": [
+    {
+     "id": "all_tokens",
+     "dump": "dit.block00.out",
+     "rows": "all",
+     "shape": [
+      1,
+      4547,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.0022084597618621704,
+     "status": "pass"
+    },
+    {
+     "id": "all_tokens",
+     "dump": "dit.block16.out",
+     "rows": "all",
+     "shape": [
+      1,
+      4547,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.002268383945229812,
+     "status": "pass"
+    },
+    {
+     "id": "all_tokens",
+     "dump": "dit.block33.out",
+     "rows": "all",
+     "shape": [
+      1,
+      4547,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.003271660103089824,
+     "status": "pass"
+    },
+    {
+     "id": "all_tokens",
+     "dump": "dit.block16.out.last",
+     "rows": "all",
+     "shape": [
+      1,
+      4547,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.002348570604170938,
+     "status": "pass"
+    },
+    {
+     "id": "image_tokens",
+     "dump": "dit.block00.out",
+     "rows": "image",
+     "shape": [
+      1,
+      4096,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.0021010960202769054,
+     "status": "pass"
+    },
+    {
+     "id": "image_tokens",
+     "dump": "dit.block16.out",
+     "rows": "image",
+     "shape": [
+      1,
+      4096,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.002324455475754129,
+     "status": "pass"
+    },
+    {
+     "id": "image_tokens",
+     "dump": "dit.block33.out",
+     "rows": "image",
+     "shape": [
+      1,
+      4096,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.0033537576028070384,
+     "status": "pass"
+    },
+    {
+     "id": "image_tokens",
+     "dump": "dit.block16.out.last",
+     "rows": "image",
+     "shape": [
+      1,
+      4096,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.0023522174669808123,
+     "status": "pass"
+    }
+   ]
+  }
+ },
+ "status": "recorded"
+}

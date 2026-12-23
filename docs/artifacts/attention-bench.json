@@ -1,0 +1,17 @@
+{
+  "device": {"name": "AMD Radeon 8060S Graphics", "arch": "gfx1151", "compute_units": 20},
+  "fused_kernel": {"default_precision": "split-p", "bf16-p": {"vgprs": 225, "lds_bytes": 38592, "scratch_bytes": 0}, "split-p": {"vgprs": 243, "lds_bytes": 50880, "scratch_bytes": 0}},
+  "heads": 18, "head_dim": 256, "warmup": 2, "iters": 9,
+  "block": "to_q, to_k, to_v, to_out (4608x4608), SwiGLU 4608->12288->4608 (packed dense kernels) around one attention call; norms, modulation and RoPE omitted",
+  "order": "warm-up of every path, then the paths alternate per iteration",
+  "results": [
+    {"n": 4296,
+     "attention": {"generic": {"median_ms": 94.2937, "min_ms": 92.941, "samples_ms": [95.6073, 95.215, 95.0972, 94.5251, 94.2937, 93.7515, 93.7697, 92.941, 93.0566]}, "fused-bf16p": {"median_ms": 16.9856, "min_ms": 16.1536, "samples_ms": [17.5218, 17.1821, 16.8023, 17.1346, 17.4796, 16.1536, 16.9856, 16.4603, 16.1996]}, "fused-splitp": {"median_ms": 22.0219, "min_ms": 21.6314, "samples_ms": [22.322, 22.3721, 22.287, 22.1675, 22.0219, 21.8218, 21.6314, 21.6637, 21.8099]}}, "attention_speedup": {"fused-bf16p": 5.55139, "fused-splitp": 4.28181},
+     "block": {"generic": {"median_ms": 151.033, "min_ms": 150.532, "samples_ms": [151.395, 150.834, 155.776, 154.988, 151.033, 150.532, 150.854, 151.314, 150.724]}, "fused-bf16p": {"median_ms": 75.1721, "min_ms": 74.1899, "samples_ms": [74.4561, 78.2705, 77.9502, 75.3495, 75.2978, 75.1721, 74.1966, 74.6533, 74.1899]}, "fused-splitp": {"median_ms": 79.3737, "min_ms": 78.9395, "samples_ms": [79.3022, 83.2503, 81.4644, 79.7687, 79.3586, 79.3737, 80.6734, 79.1166, 78.9395]}}, "block_speedup": {"fused-bf16p": 2.00916, "fused-splitp": 1.90281},
+     "fused_vs_generic": {"fused-bf16p": {"rel_l2": 0.00246859, "max_abs": 0.000488281, "non_finite": false}, "fused-splitp": {"rel_l2": 0.000317341, "max_abs": 0.000488281, "non_finite": false}}},
+    {"n": 7300,
+     "attention": {"generic": {"median_ms": 262.64, "min_ms": 253.972, "samples_ms": [263.895, 262.722, 263.313, 262.64, 262.858, 254.467, 253.972, 259.471, 258.22]}, "fused-bf16p": {"median_ms": 56.1658, "min_ms": 53.4437, "samples_ms": [56.3887, 57.1828, 57.3211, 56.7867, 56.1658, 54.2269, 53.4437, 54.2852, 54.3436]}, "fused-splitp": {"median_ms": 61.0305, "min_ms": 58.4661, "samples_ms": [61.8447, 61.7261, 61.8084, 61.4038, 60.1574, 58.4661, 59.4339, 61.0305, 60.9327]}}, "attention_speedup": {"fused-bf16p": 4.67615, "fused-splitp": 4.30342},
+     "block": {"generic": {"median_ms": 354.734, "min_ms": 354.352, "samples_ms": [354.734, 354.523, 354.401, 355.225, 354.352, 354.835, 354.593, 354.948, 354.765]}, "fused-bf16p": {"median_ms": 154.969, "min_ms": 154.41, "samples_ms": [155.578, 155.002, 154.41, 155.755, 154.71, 154.696, 154.969, 155.253, 154.83]}, "fused-splitp": {"median_ms": 160.205, "min_ms": 159.636, "samples_ms": [160.014, 160.373, 160.349, 159.636, 159.705, 160.12, 160.205, 160.445, 160.508]}}, "block_speedup": {"fused-bf16p": 2.28906, "fused-splitp": 2.21424},
+     "fused_vs_generic": {"fused-bf16p": {"rel_l2": 0.00248827, "max_abs": 0.000488281, "non_finite": false}, "fused-splitp": {"rel_l2": 0.000423336, "max_abs": 0.000488281, "non_finite": false}}}
+  ]
+}

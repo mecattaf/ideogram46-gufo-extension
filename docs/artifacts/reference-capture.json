@@ -1,0 +1,43 @@
+{
+ "format": "ideogram46-reference-capture/1",
+ "evidence": "reference-captured",
+ "model": "ideogram-ai/Ideogram-4.6-dev@3293483fef40536b15b2edbb9696ecb870432493",
+ "reference_code": "ideogram-oss/ideogram4.6@8d4685de27e2ba222dee8c757842c923f4cbb67d (Ideogram4_6Pipeline, imported without the package __init__)",
+ "capture_code_commit": "6071fe0a883e7fa763213238e547185839a9ecc5",
+ "prompts_json_sha256": "10f368cda545f35372e208a29a7ef9637565cf3cb08f6cf908ceae50448cc1ae",
+ "runtime": {"torch": "2.13.0+rocm10.1.0", "hip": "7.16.26385", "transformers": "5.23.0", "device": "AMD Radeon 8060S Graphics (gfx1151)", "dtype": "bfloat16"},
+ "kit_out": "ideogram46-ref-capture-20261222T212728Z",
+ "conventions": {
+  "noise": "torch.Generator('cpu').manual_seed(seed), torch.randn((1, n_img, 128), float32), moved to the device and saved as sample.noise (the official pipeline draws on the device generator; that noise is not reproduced here)",
+  "vae_sdpa": "the VAE encoder and decoder run under sdpa_kernel([SDPBackend.MATH]): the fused SDPA kernels of this ROCm build fail for the VAE's single 512-wide head (hipErrorProfilerNotInitialized); the DiT and the text encoder use the default dispatch",
+  "snapback": false,
+  "caption_verifier": "on (the pipeline default); the three JSON prompts pass it",
+  "triton": "torch 2.13 runs the MRoPE outer product through a Triton kernel; the capture environment provides a C compiler for Triton"
+ },
+ "load_s": 63.2,
+ "load_allocated_gib": 32.65,
+ "process_max_rss_gib": 57.26,
+ "kit_peak_gtt_bytes": 50311344128,
+ "cases": {
+  "A": {"name": "t2i-1024-json", "size": [1024, 1024], "seed": 46, "steps": 12, "n_text": 451, "n_ref": 0, "n_img": 4096,
+        "wall_s": 57.46, "peak_allocated_gib": 36.46, "dump_bytes": 1064202040,
+        "image_sha256": "1d48b1c64a67adc13281b0efcaeae367c15be7f13c4afdf98ad09a99f86d718c",
+        "first_step_t_s": [1.2339458044e-04, 8.9393695816e-03], "last_step_t_s": [8.1982511282e-01, 9.9944722652e-01],
+        "agent_read": "flat poster: title GARDEN FESTIVAL, a sunflower, SATURDAY 14 JUNE in red, FREE ENTRY in green, cream paper, green border; every requested string renders exactly"},
+  "B": {"name": "t2i-1024-plain", "size": [1024, 1024], "seed": 42, "steps": 12, "n_text": 21, "n_ref": 0, "n_img": 4096,
+        "wall_s": 47.78, "dump_bytes": 68596744,
+        "image_sha256": "ffdb0ca5b1985a73017e263425a4201d0eea2e780f8967b4d21b9ba10cb0f72a",
+        "agent_read": "a red fox sitting in snow with the low sun behind it, warm golden light; matches the prompt"},
+  "C": {"name": "t2i-1664x928-long", "size": [1664, 928], "seed": 7, "steps": 12, "n_text": 1451, "n_ref": 0, "n_img": 6032,
+        "wall_s": 188.4, "dump_bytes": 897934264,
+        "image_sha256": "99f629e53a5d73e42e120e7e296a4a04f90f54593dfb3f9b34b226a8a86d8de0",
+        "first_step_t_s": [1.2339458044e-04, 8.1215659156e-03], "last_step_t_s": [8.0508685112e-01, 9.9944722652e-01],
+        "agent_read": "teal bookshop at dusk in rain; THE LANTERN BOOKSHOP, OPEN LATE and COFFEE & BOOKS render exactly; the chalkboard reads Poetry Night / 7 PM (mixed case where the caption asked for capitals); awning, cat in the window, yellow raincoat with a red umbrella, street lamp, wet cobbles"},
+  "D": {"name": "edit-1024-1ref", "size": [1024, 1024], "seed": 11, "steps": 12, "n_text": 170, "n_ref": 1024, "n_img": 4096,
+        "wall_s": 70.11, "peak_allocated_gib": 36.61, "dump_bytes": 171180192,
+        "reference_image_sha256": "ffdb0ca5b1985a73017e263425a4201d0eea2e780f8967b4d21b9ba10cb0f72a",
+        "image_sha256": "1f1b368405ea64a87d2285a0158547690feaef1f372f7700217df51ec56b5c71",
+        "agent_read": "the same fox in the same pose and place, the snow replaced by red, orange and yellow autumn leaves, birch trunks behind, the sunrise light kept; matches the instruction"}
+ },
+ "latent_norm_check": "docs/artifacts/latent-norm-check.json (bn.running_mean == LATENT_SHIFT exactly; sqrt(bn.running_var + 1e-4) vs LATENT_SCALE max abs 3.8e-8)"
+}

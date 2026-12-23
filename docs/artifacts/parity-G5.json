@@ -1,0 +1,691 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G5",
+ "stage": "text encoder",
+ "what": "from the reference ids: 13 taps; layers 0, 17, 35 run on the reference layer input (matched input); dit.cond",
+ "mode": "parity",
+ "evidence": "measured",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "commit": "792468797f045b93e108be7a0fa7e50ac9d5d4c2",
+ "tag": "integrate-base",
+ "kit_out": "ideogram46-ladder-stages-20261222T221848Z",
+ "command": "ideogram46_parity encoder --model <snapshot> --ref <reference dumps>/<case>",
+ "thresholds": [
+  {
+   "id": "taps_rel_l2",
+   "dumps": [
+    "enc.tap00",
+    "enc.tap01",
+    "enc.tap02",
+    "enc.tap03",
+    "enc.tap04",
+    "enc.tap05",
+    "enc.tap06",
+    "enc.tap07",
+    "enc.tap08",
+    "enc.tap09",
+    "enc.tap10",
+    "enc.tap11",
+    "enc.tap12"
+   ],
+   "rows": "all",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.03
+  },
+  {
+   "id": "taps_cosine",
+   "dumps": [
+    "enc.tap00",
+    "enc.tap01",
+    "enc.tap02",
+    "enc.tap03",
+    "enc.tap04",
+    "enc.tap05",
+    "enc.tap06",
+    "enc.tap07",
+    "enc.tap08",
+    "enc.tap09",
+    "enc.tap10",
+    "enc.tap11",
+    "enc.tap12"
+   ],
+   "rows": "all",
+   "metric": "cosine",
+   "op": ">=",
+   "threshold": 0.9995
+  },
+  {
+   "id": "matched_layers",
+   "dumps": [
+    "enc.layer00.out",
+    "enc.layer17.out",
+    "enc.layer35.out"
+   ],
+   "rows": "all",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.01,
+   "note": "the extension runs TextEncoder::Layer(l) on the reference enc.layerNN.in and writes enc.layerNN.out"
+  },
+  {
+   "id": "cond",
+   "dumps": [
+    "dit.cond"
+   ],
+   "rows": "all",
+   "metric": "rel_l2",
+   "op": "<=",
+   "threshold": 0.03
+  }
+ ],
+ "status": "fail",
+ "cases": {
+  "A": {
+   "gate": "G5",
+   "case": "A",
+   "num_text_tokens": 451,
+   "thresholds": {
+    "tap_rel_l2": 0.03,
+    "tap_cosine": 0.9995,
+    "layer_rel_l2": 0.01,
+    "cond_rel_l2": 0.03
+   },
+   "result": "pass",
+   "load_s": 3.09842876,
+   "encode_s": 0.226630979,
+   "tower_device_gib": 14.1454811,
+   "tower_weight_gib": 14.0972538,
+   "stages": [
+    {
+     "name": "enc.embed",
+     "rel_l2": 0,
+     "cosine": 1,
+     "max_abs": 0,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "enc.tap00",
+     "rel_l2": 0.00162336813,
+     "cosine": 0.999998682,
+     "max_abs": 0.0625,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap01",
+     "rel_l2": 0.00485286587,
+     "cosine": 0.999988228,
+     "max_abs": 0.5,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap02",
+     "rel_l2": 0.00466471759,
+     "cosine": 0.999999424,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap03",
+     "rel_l2": 0.00469888972,
+     "cosine": 0.999999232,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap04",
+     "rel_l2": 0.00472309612,
+     "cosine": 0.999999052,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap05",
+     "rel_l2": 0.00482109004,
+     "cosine": 0.999998496,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap06",
+     "rel_l2": 0.00611435483,
+     "cosine": 0.999995363,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap07",
+     "rel_l2": 0.0063810727,
+     "cosine": 0.999993299,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap08",
+     "rel_l2": 0.00695884226,
+     "cosine": 0.999987836,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap09",
+     "rel_l2": 0.00803027715,
+     "cosine": 0.999977399,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap10",
+     "rel_l2": 0.00953535579,
+     "cosine": 0.99996051,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap11",
+     "rel_l2": 0.0111433387,
+     "cosine": 0.999940363,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap12",
+     "rel_l2": 0.0216886312,
+     "cosine": 0.999765003,
+     "max_abs": 76,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.features",
+     "rel_l2": 0.0106932123,
+     "cosine": 0.999949433,
+     "max_abs": 76,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00",
+     "rel_l2": 0.00162336813,
+     "cosine": 0.999998682,
+     "max_abs": 0.0625,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00.delta",
+     "rel_l2": 0.00168059608,
+     "cosine": 0.999998588,
+     "max_abs": 0.0625,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17",
+     "rel_l2": 0.000158516422,
+     "cosine": 0.999999987,
+     "max_abs": 0.25,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17.delta",
+     "rel_l2": 0.00489290596,
+     "cosine": 0.99998803,
+     "max_abs": 0.25,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35",
+     "rel_l2": 0.00182978858,
+     "cosine": 0.999998326,
+     "max_abs": 4,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35.delta",
+     "rel_l2": 0.00182652713,
+     "cosine": 0.999998332,
+     "max_abs": 4,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "dit.cond",
+     "rel_l2": 0.0114433294,
+     "cosine": 0.999934558,
+     "max_abs": 0.0239868164,
+     "gate": "rel_l2 <= 0.03",
+     "pass": true
+    },
+    {
+     "name": "dit.cond.from_ref_features",
+     "rel_l2": 0.000112115672,
+     "cosine": 0.999999994,
+     "max_abs": 0.001953125,
+     "gate": "",
+     "pass": true
+    }
+   ]
+  },
+  "B": {
+   "gate": "G5",
+   "case": "B",
+   "num_text_tokens": 21,
+   "thresholds": {
+    "tap_rel_l2": 0.03,
+    "tap_cosine": 0.9995,
+    "layer_rel_l2": 0.01,
+    "cond_rel_l2": 0.03
+   },
+   "result": "pass",
+   "load_s": 3.0905402,
+   "encode_s": 0.069436032,
+   "tower_device_gib": 14.1454811,
+   "tower_weight_gib": 14.0972538,
+   "stages": [
+    {
+     "name": "enc.embed",
+     "rel_l2": 0,
+     "cosine": 1,
+     "max_abs": 0,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "enc.tap00",
+     "rel_l2": 0.00162697819,
+     "cosine": 0.999998678,
+     "max_abs": 0.0078125,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap01",
+     "rel_l2": 0.00429944787,
+     "cosine": 0.999991637,
+     "max_abs": 0.5,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap02",
+     "rel_l2": 0.00465549396,
+     "cosine": 0.999999564,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap03",
+     "rel_l2": 0.00466044914,
+     "cosine": 0.999999538,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap04",
+     "rel_l2": 0.00466205962,
+     "cosine": 0.999999521,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap05",
+     "rel_l2": 0.00466569956,
+     "cosine": 0.999999497,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap06",
+     "rel_l2": 0.00454367704,
+     "cosine": 0.999999538,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap07",
+     "rel_l2": 0.00455210468,
+     "cosine": 0.999999485,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap08",
+     "rel_l2": 0.00457535618,
+     "cosine": 0.999999297,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap09",
+     "rel_l2": 0.004648091,
+     "cosine": 0.999998785,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap10",
+     "rel_l2": 0.00482946211,
+     "cosine": 0.999997515,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap11",
+     "rel_l2": 0.00537337261,
+     "cosine": 0.999993993,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap12",
+     "rel_l2": 0.0165168224,
+     "cosine": 0.999892153,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.features",
+     "rel_l2": 0.00525203257,
+     "cosine": 0.999996288,
+     "max_abs": 64,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00",
+     "rel_l2": 0.00162697819,
+     "cosine": 0.999998678,
+     "max_abs": 0.0078125,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00.delta",
+     "rel_l2": 0.00166193211,
+     "cosine": 0.99999862,
+     "max_abs": 0.0078125,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17",
+     "rel_l2": 2.94327905e-05,
+     "cosine": 1,
+     "max_abs": 0.0625,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17.delta",
+     "rel_l2": 0.00444953272,
+     "cosine": 0.999990101,
+     "max_abs": 0.0625,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35",
+     "rel_l2": 0.00124727226,
+     "cosine": 0.999999222,
+     "max_abs": 4,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35.delta",
+     "rel_l2": 0.0012266448,
+     "cosine": 0.999999251,
+     "max_abs": 4,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "dit.cond",
+     "rel_l2": 0.00712965717,
+     "cosine": 0.999975971,
+     "max_abs": 0.0078125,
+     "gate": "rel_l2 <= 0.03",
+     "pass": true
+    },
+    {
+     "name": "dit.cond.from_ref_features",
+     "rel_l2": 0.000927639571,
+     "cosine": 0.999999582,
+     "max_abs": 0.0078125,
+     "gate": "",
+     "pass": true
+    }
+   ]
+  },
+  "C": {
+   "gate": "G5",
+   "case": "C",
+   "num_text_tokens": 1451,
+   "thresholds": {
+    "tap_rel_l2": 0.03,
+    "tap_cosine": 0.9995,
+    "layer_rel_l2": 0.01,
+    "cond_rel_l2": 0.03
+   },
+   "result": "fail",
+   "load_s": 3.0983276,
+   "encode_s": 0.704983407,
+   "tower_device_gib": 14.1454811,
+   "tower_weight_gib": 14.0972538,
+   "stages": [
+    {
+     "name": "enc.embed",
+     "rel_l2": 0,
+     "cosine": 1,
+     "max_abs": 0,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "enc.tap00",
+     "rel_l2": 0.00167463774,
+     "cosine": 0.999998598,
+     "max_abs": 0.0625,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap01",
+     "rel_l2": 0.00490527504,
+     "cosine": 0.99998797,
+     "max_abs": 0.5,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap02",
+     "rel_l2": 0.00467844831,
+     "cosine": 0.999999142,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap03",
+     "rel_l2": 0.00477377145,
+     "cosine": 0.999998592,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap04",
+     "rel_l2": 0.00485619689,
+     "cosine": 0.999998023,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap05",
+     "rel_l2": 0.0050998889,
+     "cosine": 0.999996601,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap06",
+     "rel_l2": 0.00591235826,
+     "cosine": 0.999992514,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap07",
+     "rel_l2": 0.00863858145,
+     "cosine": 0.999971747,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap08",
+     "rel_l2": 0.0169604486,
+     "cosine": 0.999862035,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap09",
+     "rel_l2": 0.0229431098,
+     "cosine": 0.999739589,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap10",
+     "rel_l2": 0.0276095584,
+     "cosine": 0.999619527,
+     "max_abs": 64,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap11",
+     "rel_l2": 0.0290234951,
+     "cosine": 0.999578778,
+     "max_abs": 86,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": true
+    },
+    {
+     "name": "enc.tap12",
+     "rel_l2": 0.0432401959,
+     "cosine": 0.999064822,
+     "max_abs": 236,
+     "gate": "rel_l2 <= 0.03 and cosine >= 0.9995",
+     "pass": false
+    },
+    {
+     "name": "enc.features",
+     "rel_l2": 0.0287401201,
+     "cosine": 0.999588569,
+     "max_abs": 236,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00",
+     "rel_l2": 0.00167463774,
+     "cosine": 0.999998598,
+     "max_abs": 0.0625,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer00.delta",
+     "rel_l2": 0.00173543146,
+     "cosine": 0.999998494,
+     "max_abs": 0.0625,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17",
+     "rel_l2": 0.000297564296,
+     "cosine": 0.999999956,
+     "max_abs": 0.5,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer17.delta",
+     "rel_l2": 0.00503221828,
+     "cosine": 0.999987338,
+     "max_abs": 0.5,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35",
+     "rel_l2": 0.00187298997,
+     "cosine": 0.999998246,
+     "max_abs": 16,
+     "gate": "rel_l2 <= 0.01",
+     "pass": true
+    },
+    {
+     "name": "matched.layer35.delta",
+     "rel_l2": 0.00200651624,
+     "cosine": 0.999997987,
+     "max_abs": 16,
+     "gate": "",
+     "pass": true
+    },
+    {
+     "name": "dit.cond",
+     "rel_l2": 0.0260507384,
+     "cosine": 0.999661048,
+     "max_abs": 0.0883178711,
+     "gate": "rel_l2 <= 0.03",
+     "pass": true
+    },
+    {
+     "name": "dit.cond.from_ref_features",
+     "rel_l2": 0.000152894647,
+     "cosine": 0.999999988,
+     "max_abs": 0.0009765625,
+     "gate": "",
+     "pass": true
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "format": "ideogram46-edit-matched/1",
+ "what": "case D (edit) stage comparisons beyond G12, extension vs the BF16 GPU reference capture; informative, no gate. Integer arrays: mismatches; float arrays: rel L2, cosine, max abs, share of bit-equal values.",
+ "evidence": "measured",
+ "commit": "cae83b4",
+ "kit_out": "ideogram46-edit-parity-20261222T232336Z",
+ "inputs": "reference image B/image.png of the reference capture (1024x1024, no resize), noise replayed from the capture",
+ "results": {
+  "tok.ids": {
+   "mismatches": 0,
+   "n": 170
+  },
+  "ref.positions": {
+   "mismatches": 0,
+   "n": 3072
+  },
+  "edit.indicator": {
+   "mismatches": 0,
+   "n": 5290
+  },
+  "edit.segment_ids": {
+   "mismatches": 0,
+   "n": 5290
+  },
+  "ref.pixels": {
+   "rel_l2": 0.0,
+   "cosine": 1.0000000000000002,
+   "max_abs": 0.0,
+   "bit_equal_frac": 1.0
+  },
+  "ref.latent_mean": {
+   "rel_l2": 0.005638395387981419,
+   "cosine": 0.9999841043387564,
+   "max_abs": 0.083984375,
+   "bit_equal_frac": 0.3335533142089844
+  },
+  "ref.tokens": {
+   "rel_l2": 0.0058228681588892404,
+   "cosine": 0.9999830473349416,
+   "max_abs": 0.053125523030757904,
+   "bit_equal_frac": 0.3049736022949219
+  },
+  "enc.features": {
+   "rel_l2": 0.007007301389256203,
+   "cosine": 0.999983260092321,
+   "max_abs": 64.0,
+   "bit_equal_frac": 0.18957928273472852
+  },
+  "dit.cond": {
+   "rel_l2": 0.008713185157941606,
+   "cosine": 0.9999626266056009,
+   "max_abs": 0.009765625,
+   "bit_equal_frac": 0.20237821691176472
+  },
+  "dit.v.first": {
+   "rel_l2": 0.012256100341810273,
+   "cosine": 0.9999249139383936,
+   "max_abs": 0.27734375,
+   "bit_equal_frac": 0.16562271118164062
+  },
+  "dit.v.last": {
+   "rel_l2": 0.0831364483253683,
+   "cosine": 0.9965484315642765,
+   "max_abs": 3.572265625,
+   "bit_equal_frac": 0.09145545959472656
+  },
+  "sample.z.06": {
+   "rel_l2": 0.008787368287040518,
+   "cosine": 0.9999613906047792,
+   "max_abs": 0.2623216509819031,
+   "bit_equal_frac": 0.001255035400390625
+  },
+  "sample.z.00": {
+   "rel_l2": 0.07759832923749091,
+   "cosine": 0.9969904802794508,
+   "max_abs": 3.2913087606430054,
+   "bit_equal_frac": 7.62939453125e-06
+  },
+  "vae.z_in": {
+   "rel_l2": 0.07841418067918876,
+   "cosine": 0.9969269925024746,
+   "max_abs": 6.078125,
+   "bit_equal_frac": 0.18242835998535156
+  }
+ }
+}

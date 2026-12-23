@@ -1,0 +1,96 @@
+{
+ "format": "ideogram46-edit-serve/1",
+ "what": "one edit request (case D: one 1024x1024 reference, seed 11, 12 steps) through `gufo serve image` with the module installed from the merged tree; tools/edit_check.py",
+ "evidence": "measured",
+ "commit": "7a1a17a (merge of the edits branch; the module and the parity binary)",
+ "kit_out": "ideogram46-merged-check-20261222T235002Z",
+ "overlap_marker": false,
+ "gufo": "0.44.0 (6162ae2), extension API 0.3.122",
+ "default_attention": "fused (auto)",
+ "module_sha256_prefix": "a0928b53c2ef",
+ "peak_gtt_bytes": 37298991104,
+ "peak_rss_kib": 792536,
+ "server_timings_ms": {
+  "first_edit": {
+   "prompt": 4350.9,
+   "denoise": 49077.3,
+   "vae": 862.66,
+   "total": 54336.4
+  },
+  "after_the_400": {
+   "prompt": 711.647,
+   "denoise": 45365.6,
+   "vae": 865.966,
+   "total": 46978.7
+  }
+ },
+ "report": {
+  "case": "D",
+  "size": "1024x1024",
+  "seed": 11,
+  "references": 1,
+  "checks": {
+   "ready": {
+    "pass": true
+   },
+   "edit_200": {
+    "pass": true,
+    "status": 200,
+    "error": null
+   },
+   "edit_size": {
+    "pass": true,
+    "got": [
+     1024,
+     1024
+    ]
+   },
+   "bad_size_400": {
+    "pass": true,
+    "status": 400,
+    "error": {
+     "error": {
+      "message": "image size must be multiples of 32, at most 4096 per side and 4.5 megapixels",
+      "type": "invalid_request_error",
+      "code": "invalid_request",
+      "param": null
+     }
+    }
+   },
+   "valid_after_400": {
+    "pass": true,
+    "status": 200,
+    "seconds": 47.03
+   },
+   "server_alive": {
+    "pass": true
+   },
+   "server_exit_zero": {
+    "pass": true,
+    "status": 0
+   }
+  },
+  "server_command": [
+   "gufo",
+   "serve",
+   "--host",
+   "127.0.0.1",
+   "--port",
+   "35419",
+   "image",
+   "--model",
+   "<model dir>",
+   "--served-model-name",
+   "ideogram-4.6-dev"
+  ],
+  "ready_s": 1.01,
+  "edit_s": 54.39,
+  "served_vs_parity": {
+   "max_abs": 0,
+   "mean_abs": 0.0,
+   "psnr_db": "inf"
+  },
+  "repeat_identical": true,
+  "server_exit_status": 0
+ }
+}

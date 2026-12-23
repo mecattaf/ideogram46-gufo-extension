@@ -1,0 +1,88 @@
+{
+ "format": "ideogram46-edit-matched/1",
+ "what": "case D, matched-input extra checks (informative) on the merged tree, fused attention",
+ "evidence": "measured",
+ "commit": "7a1a17a (merge of the edits branch; the module and the parity binary)",
+ "kit_out": "ideogram46-merged-check-20261222T235002Z",
+ "overlap_marker": false,
+ "gufo": "0.44.0 (6162ae2), extension API 0.3.122",
+ "default_attention": "fused (auto)",
+ "checks": {
+  "tok.ids": {
+   "mismatches": 0,
+   "n": 170
+  },
+  "ref.positions": {
+   "mismatches": 0,
+   "n": 3072
+  },
+  "edit.indicator": {
+   "mismatches": 0,
+   "n": 5290
+  },
+  "edit.segment_ids": {
+   "mismatches": 0,
+   "n": 5290
+  },
+  "ref.pixels": {
+   "rel_l2": 0.0,
+   "cosine": 1.0000000000000002,
+   "max_abs": 0.0,
+   "bit_equal_frac": 1.0
+  },
+  "ref.latent_mean": {
+   "rel_l2": 0.005638395387981419,
+   "cosine": 0.9999841043387564,
+   "max_abs": 0.083984375,
+   "bit_equal_frac": 0.3335533142089844
+  },
+  "ref.tokens": {
+   "rel_l2": 0.0058228681588892404,
+   "cosine": 0.9999830473349416,
+   "max_abs": 0.053125523030757904,
+   "bit_equal_frac": 0.3049736022949219
+  },
+  "enc.features": {
+   "rel_l2": 0.007007301389256203,
+   "cosine": 0.999983260092321,
+   "max_abs": 64.0,
+   "bit_equal_frac": 0.18957928273472852
+  },
+  "dit.cond": {
+   "rel_l2": 0.008713185157941606,
+   "cosine": 0.9999626266056009,
+   "max_abs": 0.009765625,
+   "bit_equal_frac": 0.20237821691176472
+  },
+  "dit.v.first": {
+   "rel_l2": 0.011775040099072893,
+   "cosine": 0.9999307166983601,
+   "max_abs": 0.4453125,
+   "bit_equal_frac": 0.17888259887695312
+  },
+  "dit.v.last": {
+   "rel_l2": 0.02254949214637792,
+   "cosine": 0.9997458176708847,
+   "max_abs": 0.5,
+   "bit_equal_frac": 0.11569786071777344
+  },
+  "sample.z.06": {
+   "rel_l2": 0.0015671502291022597,
+   "cosine": 0.9999987720608723,
+   "max_abs": 0.02567221224308014,
+   "bit_equal_frac": 0.0016651153564453125
+  },
+  "sample.z.00": {
+   "rel_l2": 0.010509391331639254,
+   "cosine": 0.9999447748561909,
+   "max_abs": 0.4327629804611206,
+   "bit_equal_frac": 9.5367431640625e-06
+  },
+  "vae.z_in": {
+   "rel_l2": 0.010770530944835488,
+   "cosine": 0.9999419963210416,
+   "max_abs": 0.8125,
+   "bit_equal_frac": 0.2371387481689453
+  }
+ }
+}

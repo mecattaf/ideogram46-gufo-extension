@@ -1,0 +1,363 @@
+{
+ "format": "ideogram46-cases/1",
+ "note": "Prompts are our own text. JSON captions follow the official caption schema and are passed as one string serialized with separators=(',', ':') and ensure_ascii=False (the 'prompt' field is exactly that string; 'caption' is the same object for reading). Case D uses case B's reference output image.png as its only reference image.",
+ "cases": {
+  "A": {
+   "name": "t2i-1024-json",
+   "kind": "t2i",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 46,
+   "dumps": "full",
+   "caption": {
+    "high_level_description": "A flat graphic design poster for a community garden festival, with a large bold title across the top, an illustrated sunflower in the center and the event details at the bottom.",
+    "style_description": {
+     "aesthetics": "cheerful, clean, bold, retro screen print",
+     "lighting": "flat even lighting with no cast shadows",
+     "medium": "graphic_design",
+     "art_style": "flat vector illustration with bold simple shapes and a subtle paper grain",
+     "color_palette": [
+      "#F2E8CF",
+      "#386641",
+      "#6A994E",
+      "#F4A259",
+      "#BC4749"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A warm cream paper background with a thin dark green border running around the whole poster, and a few small green leaf shapes scattered near the corners.",
+     "elements": [
+      {
+       "type": "text",
+       "bbox": [
+        60,
+        80,
+        220,
+        920
+       ],
+       "text": "GARDEN FESTIVAL",
+       "desc": "The poster title in very large heavy rounded sans-serif capital letters, dark green, centered on one line across the top of the poster.",
+       "color_palette": [
+        "#386641"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        250,
+        260,
+        760,
+        740
+       ],
+       "desc": "A large stylised sunflower with two rings of orange petals, a dark brown seed center and two broad leaf-green leaves on a straight stem, centered in the poster.",
+       "color_palette": [
+        "#F4A259",
+        "#6A994E",
+        "#5C3D2E"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        790,
+        180,
+        870,
+        820
+       ],
+       "text": "SATURDAY 14 JUNE",
+       "desc": "The date in bold red sans-serif capital letters, centered below the sunflower.",
+       "color_palette": [
+        "#BC4749"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        885,
+        330,
+        940,
+        670
+       ],
+       "text": "FREE ENTRY",
+       "desc": "A short line in medium-weight dark green capital letters, centered near the bottom edge.",
+       "color_palette": [
+        "#386641"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A flat graphic design poster for a community garden festival, with a large bold title across the top, an illustrated sunflower in the center and the event details at the bottom.\",\"style_description\":{\"aesthetics\":\"cheerful, clean, bold, retro screen print\",\"lighting\":\"flat even lighting with no cast shadows\",\"medium\":\"graphic_design\",\"art_style\":\"flat vector illustration with bold simple shapes and a subtle paper grain\",\"color_palette\":[\"#F2E8CF\",\"#386641\",\"#6A994E\",\"#F4A259\",\"#BC4749\"]},\"compositional_deconstruction\":{\"background\":\"A warm cream paper background with a thin dark green border running around the whole poster, and a few small green leaf shapes scattered near the corners.\",\"elements\":[{\"type\":\"text\",\"bbox\":[60,80,220,920],\"text\":\"GARDEN FESTIVAL\",\"desc\":\"The poster title in very large heavy rounded sans-serif capital letters, dark green, centered on one line across the top of the poster.\",\"color_palette\":[\"#386641\"]},{\"type\":\"obj\",\"bbox\":[250,260,760,740],\"desc\":\"A large stylised sunflower with two rings of orange petals, a dark brown seed center and two broad leaf-green leaves on a straight stem, centered in the poster.\",\"color_palette\":[\"#F4A259\",\"#6A994E\",\"#5C3D2E\"]},{\"type\":\"text\",\"bbox\":[790,180,870,820],\"text\":\"SATURDAY 14 JUNE\",\"desc\":\"The date in bold red sans-serif capital letters, centered below the sunflower.\",\"color_palette\":[\"#BC4749\"]},{\"type\":\"text\",\"bbox\":[885,330,940,670],\"text\":\"FREE ENTRY\",\"desc\":\"A short line in medium-weight dark green capital letters, centered near the bottom edge.\",\"color_palette\":[\"#386641\"]}]}}"
+  },
+  "B": {
+   "name": "t2i-1024-plain",
+   "kind": "t2i",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 42,
+   "dumps": "standard",
+   "prompt": "A red fox sitting in fresh snow at sunrise, soft golden light"
+  },
+  "C": {
+   "name": "t2i-1664x928-long",
+   "kind": "t2i",
+   "width": 1664,
+   "height": 928,
+   "steps": 12,
+   "seed": 7,
+   "dumps": "standard",
+   "caption": {
+    "high_level_description": "A wide, richly detailed illustration of a cozy corner bookshop and cafe on a rainy evening, seen from across a cobbled street, with warm light spilling from its tall windows onto the wet pavement and several hand-painted signs on and around the shop front.",
+    "style_description": {
+     "aesthetics": "cozy, warm, nostalgic, detailed, storybook",
+     "lighting": "warm golden interior light glowing through the windows against the cool blue dusk outside, soft reflections and highlights on the wet cobblestones, small pools of lamplight from a street lamp",
+     "medium": "illustration",
+     "art_style": "detailed digital gouache illustration with soft painterly edges, visible brush texture, gentle color gradients and clean readable lettering on every sign",
+     "color_palette": [
+      "#1D2D44",
+      "#3E5C76",
+      "#748CAB",
+      "#F0EBD8",
+      "#E9A23B",
+      "#C8553D",
+      "#5B3A29",
+      "#2A9D8F"
+     ]
+    },
+    "compositional_deconstruction": {
+     "background": "A narrow old town street at blue hour in light rain. Behind the shop, the upper floors of neighbouring brick and plaster houses rise out of the frame, each with a few small warmly lit windows, flower boxes and dark slate roofs. The sky that shows between the rooftops is a deep dusky blue with thin drifting clouds. Fine diagonal rain streaks cross the whole scene, and the cobblestones in the foreground are dark and glossy, reflecting the warm window light as long, broken streaks of orange and gold.",
+     "elements": [
+      {
+       "type": "obj",
+       "bbox": [
+        120,
+        210,
+        900,
+        790
+       ],
+       "desc": "The bookshop and cafe front, a two-storey building painted deep teal with cream window frames, a dark wooden door with a brass handle in the middle, and two tall arched shop windows on either side of the door. The ground floor fills the center of the image and the upper floor shows a single wide window with a small balcony.",
+       "color_palette": [
+        "#2A9D8F",
+        "#F0EBD8",
+        "#5B3A29"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        140,
+        280,
+        230,
+        720
+       ],
+       "text": "THE LANTERN BOOKSHOP",
+       "desc": "The main shop sign, a long painted wooden board above the windows with elegant serif capital letters in cream on a dark teal background, framed by a thin gold line and lit from below by two small brass lamps.",
+       "color_palette": [
+        "#F0EBD8",
+        "#1D2D44",
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        330,
+        225,
+        830,
+        450
+       ],
+       "desc": "The left shop window, filled with stacks of colourful books on wooden shelves, a small potted fern, a reading lamp with a green glass shade and a sleeping orange cat curled up on a cushion in the lower corner of the window display.",
+       "color_palette": [
+        "#C8553D",
+        "#E9A23B",
+        "#2A9D8F"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        330,
+        550,
+        830,
+        775
+       ],
+       "desc": "The right shop window, showing the cafe inside: a long counter with a shiny espresso machine, glass jars of biscuits, a chalk menu on the back wall and two people sitting at a small round table with steaming cups, seen as warm soft silhouettes through the rain-speckled glass.",
+       "color_palette": [
+        "#E9A23B",
+        "#5B3A29",
+        "#F0EBD8"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        360,
+        300,
+        420,
+        400
+       ],
+       "text": "OPEN LATE",
+       "desc": "Small gold painted letters in a gentle arc on the upper part of the left window glass, slightly reflective.",
+       "color_palette": [
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        360,
+        600,
+        420,
+        720
+       ],
+       "text": "COFFEE & BOOKS",
+       "desc": "Gold painted letters in a gentle arc on the upper part of the right window glass, matching the style of the left window lettering.",
+       "color_palette": [
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        520,
+        455,
+        860,
+        545
+       ],
+       "desc": "The dark wooden front door, slightly open, with a warm strip of light falling out onto the wet step, a small brass bell above it and a doormat in front.",
+       "color_palette": [
+        "#5B3A29",
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        640,
+        60,
+        960,
+        200
+       ],
+       "desc": "A wooden A-frame chalkboard standing on the pavement to the left of the shop, slightly wet from the rain, with a white chalk border of little stars and a coffee cup drawing.",
+       "color_palette": [
+        "#2B2B2B",
+        "#F0EBD8"
+       ]
+      },
+      {
+       "type": "text",
+       "bbox": [
+        700,
+        75,
+        800,
+        185
+       ],
+       "text": "POETRY NIGHT 7 PM",
+       "desc": "Hand-written white chalk letters on the chalkboard, on two lines, slightly uneven but clearly readable.",
+       "color_palette": [
+        "#F0EBD8"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        80,
+        860,
+        900,
+        975
+       ],
+       "desc": "An old cast-iron street lamp on the right side of the image, painted black, with a glowing warm lantern at the top that lights the falling raindrops around it and casts a soft circle of light on the cobblestones below.",
+       "color_palette": [
+        "#1D2D44",
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        620,
+        805,
+        960,
+        900
+       ],
+       "desc": "A person in a yellow raincoat holding a red umbrella, walking towards the shop door from the right, seen from behind, their reflection stretching across the wet street.",
+       "color_palette": [
+        "#E9A23B",
+        "#C8553D"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        860,
+        0,
+        1000,
+        1000
+       ],
+       "desc": "The cobbled street in the foreground, made of rounded dark grey stones that shine with rain, with small puddles that mirror the lit windows, the sign and the street lamp in rippled reflections.",
+       "color_palette": [
+        "#3E5C76",
+        "#748CAB",
+        "#E9A23B"
+       ]
+      },
+      {
+       "type": "obj",
+       "bbox": [
+        230,
+        240,
+        330,
+        760
+       ],
+       "desc": "A striped fabric awning in teal and cream stretched above the two windows, with a scalloped edge and raindrops dripping from its rim onto the pavement in thin bright lines.",
+       "color_palette": [
+        "#2A9D8F",
+        "#F0EBD8"
+       ]
+      }
+     ]
+    }
+   },
+   "prompt": "{\"high_level_description\":\"A wide, richly detailed illustration of a cozy corner bookshop and cafe on a rainy evening, seen from across a cobbled street, with warm light spilling from its tall windows onto the wet pavement and several hand-painted signs on and around the shop front.\",\"style_description\":{\"aesthetics\":\"cozy, warm, nostalgic, detailed, storybook\",\"lighting\":\"warm golden interior light glowing through the windows against the cool blue dusk outside, soft reflections and highlights on the wet cobblestones, small pools of lamplight from a street lamp\",\"medium\":\"illustration\",\"art_style\":\"detailed digital gouache illustration with soft painterly edges, visible brush texture, gentle color gradients and clean readable lettering on every sign\",\"color_palette\":[\"#1D2D44\",\"#3E5C76\",\"#748CAB\",\"#F0EBD8\",\"#E9A23B\",\"#C8553D\",\"#5B3A29\",\"#2A9D8F\"]},\"compositional_deconstruction\":{\"background\":\"A narrow old town street at blue hour in light rain. Behind the shop, the upper floors of neighbouring brick and plaster houses rise out of the frame, each with a few small warmly lit windows, flower boxes and dark slate roofs. The sky that shows between the rooftops is a deep dusky blue with thin drifting clouds. Fine diagonal rain streaks cross the whole scene, and the cobblestones in the foreground are dark and glossy, reflecting the warm window light as long, broken streaks of orange and gold.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[120,210,900,790],\"desc\":\"The bookshop and cafe front, a two-storey building painted deep teal with cream window frames, a dark wooden door with a brass handle in the middle, and two tall arched shop windows on either side of the door. The ground floor fills the center of the image and the upper floor shows a single wide window with a small balcony.\",\"color_palette\":[\"#2A9D8F\",\"#F0EBD8\",\"#5B3A29\"]},{\"type\":\"text\",\"bbox\":[140,280,230,720],\"text\":\"THE LANTERN BOOKSHOP\",\"desc\":\"The main shop sign, a long painted wooden board above the windows with elegant serif capital letters in cream on a dark teal background, framed by a thin gold line and lit from below by two small brass lamps.\",\"color_palette\":[\"#F0EBD8\",\"#1D2D44\",\"#E9A23B\"]},{\"type\":\"obj\",\"bbox\":[330,225,830,450],\"desc\":\"The left shop window, filled with stacks of colourful books on wooden shelves, a small potted fern, a reading lamp with a green glass shade and a sleeping orange cat curled up on a cushion in the lower corner of the window display.\",\"color_palette\":[\"#C8553D\",\"#E9A23B\",\"#2A9D8F\"]},{\"type\":\"obj\",\"bbox\":[330,550,830,775],\"desc\":\"The right shop window, showing the cafe inside: a long counter with a shiny espresso machine, glass jars of biscuits, a chalk menu on the back wall and two people sitting at a small round table with steaming cups, seen as warm soft silhouettes through the rain-speckled glass.\",\"color_palette\":[\"#E9A23B\",\"#5B3A29\",\"#F0EBD8\"]},{\"type\":\"text\",\"bbox\":[360,300,420,400],\"text\":\"OPEN LATE\",\"desc\":\"Small gold painted letters in a gentle arc on the upper part of the left window glass, slightly reflective.\",\"color_palette\":[\"#E9A23B\"]},{\"type\":\"text\",\"bbox\":[360,600,420,720],\"text\":\"COFFEE & BOOKS\",\"desc\":\"Gold painted letters in a gentle arc on the upper part of the right window glass, matching the style of the left window lettering.\",\"color_palette\":[\"#E9A23B\"]},{\"type\":\"obj\",\"bbox\":[520,455,860,545],\"desc\":\"The dark wooden front door, slightly open, with a warm strip of light falling out onto the wet step, a small brass bell above it and a doormat in front.\",\"color_palette\":[\"#5B3A29\",\"#E9A23B\"]},{\"type\":\"obj\",\"bbox\":[640,60,960,200],\"desc\":\"A wooden A-frame chalkboard standing on the pavement to the left of the shop, slightly wet from the rain, with a white chalk border of little stars and a coffee cup drawing.\",\"color_palette\":[\"#2B2B2B\",\"#F0EBD8\"]},{\"type\":\"text\",\"bbox\":[700,75,800,185],\"text\":\"POETRY NIGHT 7 PM\",\"desc\":\"Hand-written white chalk letters on the chalkboard, on two lines, slightly uneven but clearly readable.\",\"color_palette\":[\"#F0EBD8\"]},{\"type\":\"obj\",\"bbox\":[80,860,900,975],\"desc\":\"An old cast-iron street lamp on the right side of the image, painted black, with a glowing warm lantern at the top that lights the falling raindrops around it and casts a soft circle of light on the cobblestones below.\",\"color_palette\":[\"#1D2D44\",\"#E9A23B\"]},{\"type\":\"obj\",\"bbox\":[620,805,960,900],\"desc\":\"A person in a yellow raincoat holding a red umbrella, walking towards the shop door from the right, seen from behind, their reflection stretching across the wet street.\",\"color_palette\":[\"#E9A23B\",\"#C8553D\"]},{\"type\":\"obj\",\"bbox\":[860,0,1000,1000],\"desc\":\"The cobbled street in the foreground, made of rounded dark grey stones that shine with rain, with small puddles that mirror the lit windows, the sign and the street lamp in rippled reflections.\",\"color_palette\":[\"#3E5C76\",\"#748CAB\",\"#E9A23B\"]},{\"type\":\"obj\",\"bbox\":[230,240,330,760],\"desc\":\"A striped fabric awning in teal and cream stretched above the two windows, with a scalloped edge and raindrops dripping from its rim onto the pavement in thin bright lines.\",\"color_palette\":[\"#2A9D8F\",\"#F0EBD8\"]}]}}"
+  },
+  "D": {
+   "name": "edit-1024-1ref",
+   "kind": "edit",
+   "width": 1024,
+   "height": 1024,
+   "steps": 12,
+   "seed": 11,
+   "dumps": "standard",
+   "references": [
+    "B/image.png"
+   ],
+   "caption": {
+    "instruction_caption": {
+     "high_level_instruction": "The same red fox from image 1, now sitting in a forest clearing covered with fallen autumn leaves instead of snow.",
+     "content_change_instructions": [
+      {
+       "type": "background_variation",
+       "desc": "Replace the fresh snow around the red fox from image 1 with a thick carpet of fallen orange, red and yellow autumn leaves, with a few pale birch trunks standing in the soft-focus background."
+      }
+     ],
+     "content_that_stay_the_same": [
+      {
+       "type": "character_reference:character_same",
+       "desc": "The red fox from image 1, with the same pose, size, position in the frame, fur colours and expression."
+      }
+     ],
+     "style_change_instructions": [],
+     "style_that_stay_the_same": [
+      {
+       "type": "style_reference",
+       "desc": "The soft golden sunrise light and the photographic look of image 1."
+      }
+     ]
+    }
+   },
+   "prompt": "{\"instruction_caption\":{\"high_level_instruction\":\"The same red fox from image 1, now sitting in a forest clearing covered with fallen autumn leaves instead of snow.\",\"content_change_instructions\":[{\"type\":\"background_variation\",\"desc\":\"Replace the fresh snow around the red fox from image 1 with a thick carpet of fallen orange, red and yellow autumn leaves, with a few pale birch trunks standing in the soft-focus background.\"}],\"content_that_stay_the_same\":[{\"type\":\"character_reference:character_same\",\"desc\":\"The red fox from image 1, with the same pose, size, position in the frame, fur colours and expression.\"}],\"style_change_instructions\":[],\"style_that_stay_the_same\":[{\"type\":\"style_reference\",\"desc\":\"The soft golden sunrise light and the photographic look of image 1.\"}]}}"
+  }
+ }
+}

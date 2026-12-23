@@ -1,0 +1,508 @@
+{
+ "format": "ideogram46-parity/1",
+ "gate": "G5",
+ "stage": "text encoder",
+ "what": "from the reference ids: 13 taps; layers 0, 17, 35 run on the reference layer input (matched input); dit.cond",
+ "mode": "spread",
+ "evidence": "reference spread (BF16 GPU vs FP32 CPU)",
+ "gates_json_sha256": "5e436c83a4012b7731ca716e2b16178da358e4214e9efc6f209cf8b56e6294f1",
+ "written_utc": "2026-12-22T21:37:22Z",
+ "kit_out": "ideogram46-ref-spread-20261222T213535Z",
+ "cases": {
+  "B": {
+   "ref_notes": {
+    "case": "B",
+    "name": "t2i-1024-plain",
+    "kind": "t2i",
+    "seed": "42",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 21,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 21,
+    "seq_len": 4117,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "torch": "2.13.0+rocm10.1.0",
+    "oracle": "FP32 CPU (official modules, FP32 weights upcast from BF16, FP32 activations)"
+   },
+   "ext_notes": {
+    "case": "B",
+    "name": "t2i-1024-plain",
+    "kind": "t2i",
+    "seed": "42",
+    "width": 1024,
+    "height": 1024,
+    "steps": 12,
+    "n_text": 21,
+    "n_ref": 0,
+    "n_img": 4096,
+    "cond_len": 21,
+    "seq_len": 4117,
+    "official_commit": "8d4685de27e2ba222dee8c757842c923f4cbb67d",
+    "model_revision": "3293483fef40536b15b2edbb9696ecb870432493",
+    "capture_code_commit": "6071fe0a883e7fa763213238e547185839a9ecc5",
+    "dtype": "bfloat16 weights and activations; dumps are float32 copies",
+    "torch": "2.13.0+rocm10.1.0",
+    "device": "AMD Radeon 8060S Graphics",
+    "vae_sdpa": "math (sdpa_kernel([SDPBackend.MATH]) around the VAE encoder and decoder)",
+    "noise": "torch.Generator('cpu').manual_seed(seed); torch.randn((1, n_img, 128), float32) moved to the device"
+   },
+   "checks": [
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap00",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.003592727437016953,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap01",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.003909182168771335,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap02",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02759905521046595,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap03",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.027393517847137044,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap04",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02723491149310951,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap05",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02656227947576524,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap06",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.027496387654278958,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap07",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.02774120730277495,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap08",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.0279766490204194,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap09",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.027771827465635814,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap10",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.027213389136859875,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap11",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.024760773757223953,
+     "status": "pass"
+    },
+    {
+     "id": "taps_rel_l2",
+     "dump": "enc.tap12",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.03838834046110372,
+     "status": "fail"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap00",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999936058388178,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap01",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999924912465784,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap02",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999996491919303,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap03",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999997744821744,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap04",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999996361337543,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap05",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999994621471415,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap06",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999994335531429,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap07",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999988297803946,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap08",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999971467267358,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap09",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9999941641753713,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap10",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.999985988645468,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap11",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.999973654773802,
+     "status": "pass"
+    },
+    {
+     "id": "taps_cosine",
+     "dump": "enc.tap12",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "cosine",
+     "op": ">=",
+     "threshold": 0.9995,
+     "value": 0.9996048460460896,
+     "status": "pass"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer00.out",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.003592787802637226,
+     "status": "pass"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer17.out",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.00023109448141104413,
+     "status": "pass"
+    },
+    {
+     "id": "matched_layers",
+     "dump": "enc.layer35.out",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4096
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.01,
+     "value": 0.004368514558617988,
+     "status": "pass"
+    },
+    {
+     "id": "cond",
+     "dump": "dit.cond",
+     "rows": "all",
+     "shape": [
+      1,
+      21,
+      4608
+     ],
+     "metric": "rel_l2",
+     "op": "<=",
+     "threshold": 0.03,
+     "value": 0.0017827577259999284,
+     "status": "pass"
+    }
+   ]
+  }
+ },
+ "status": "recorded"
+}

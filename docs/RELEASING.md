@@ -1,0 +1,79 @@
+# Releasing
+
+How a release of `ideogram46` is cut and what has to be rerun. Evidence
+labels as elsewhere: written / compiled / cpu-tested / reference-captured /
+measured. A skipped test is not a pass.
+
+## Pins to check first
+
+- Gufo revision and extension API: `gufo --version` and
+  `gufo diagnose --section extensions --json` (`extensionApiVersion`). The
+  manifest's `api_version` is `>= <API>, < <API + 1 patch>` because the code
+  includes the SDK's experimental headers (`experimental/weight_upload.hpp`,
+  `state_memory.hpp`), which carry no compatibility promise. A Gufo update
+  that changes the API needs a rebuild, the checks below and a new version.
+- Model revision: `3293483fef40536b15b2edbb9696ecb870432493` in
+  `extension.json` (`models[].components[].source.revision`),
+  `src/ideogram46/config.hpp` (`kRevision`) and `models.lock.json`. The loader
+  validates the configs against hard-pinned values and refuses anything else,
+  so a new revision is a code change, not only a lock change.
+- Reference code: `ideogram-oss/ideogram4.6` at
+  `8d4685de27e2ba222dee8c757842c923f4cbb67d` (`tools/reference/`).
+
+## `models.lock.json`
+
+Gufo's `tools/models/lock.py <dir>` writes the lock from the Hugging Face API
+and needs a token for this gated repository. 0.1.0's lock was written from a
+local copy of the pinned revision instead: the same schema (`schema 1`, one
+`weights` component with the manifest's `source`, `include` and `exclude`),
+the size of every selected file from the copy, SHA-256 computed on the copy
+for the small files and the large safetensors checked against Hugging Face's
+LFS hashes. `python3 <gufo>/tools/models/lock.py --check <dir>` (offline)
+must pass after any manifest change.
+
+## Checks before a release
+
+1. Build the module: `gufo extension install <checkout> --yes` into an empty
+   store; `gufo diagnose --section extensions` shows `ideogram46` available.
+2. In-tree build and CPU tests: `ctest -L cpu -R '^ideogram46\.'`, with
+   `GUFO_IDEOGRAM46_MODEL` pointing at the weights (34 pass; `host.rope_full`
+   runs only with the full MRoPE tables from `tools/reference/host_twin.py`).
+3. GPU stage gates with the parity driver against a reference capture
+   (`tools/reference/capture.py`, then `tools/compare_stages.py`): G5
+   (`ideogram46_parity encoder`), G7/G8 (`dit --gates g7,g8,loop`), G9
+   (`vae`), G10/G11 (`sample --case X --ref <dumps>/X --dump`), G12
+   (`sample --case D --ref <dumps>/D --dump`, the reference image from the
+   case's `references`), with `--attention fused` and `generic`. Thresholds are in `tests/gates.json`
+   and are never edited; a restatement follows the rule in
+   [QUALITY.md](QUALITY.md#restatements).
+4. Serve path (G13): `tools/serving_check.py` against `gufo serve image`
+   started from the installed module on a loopback port, with the parity
+   driver's image of the same case and seed; `tools/edit_check.py` for one
+   edit (case D) against the driver's image of the same edit.
+5. Source checks:
+   `git grep -nE 'getenv|dlopen|popen|system\(|socket\(|fork\(|exec[lv]p?\(|__asm|curl' -- src`
+   prints nothing; no namespace-scope object with a side-effecting
+   constructor; no file from the weights repository in the tree.
+6. Benchmarks with Gufo's `tools/bench/model-bench.py` (see
+   [BENCHMARKS.md](BENCHMARKS.md)), with
+   `--drop-caches "python3 tools/evict_files.py <model dir>"` for the loading
+   table; the edit point with `tools/edit_bench.py`, filed with
+   `model-bench.py record --input`; `docs/benchmarks.json` must pass the
+   registry's `tools/registry.py benchmarks docs/benchmarks.json ideogram46 <version>`.
+
+## Cutting the release
+
+1. Bump `version` in `extension.json`.
+2. Commit the release tree; benchmark files, `docs/artifacts/bench.json`,
+   charts, `docs/samples/` and `*.md` may change after the benchmarked commit,
+   nothing else.
+3. Annotated tag `v<version>` on that commit, a GitHub release with the
+   notes (what it serves, the measured headline, limits, the weights licence
+   and the moderation statement).
+4. Install by URL from the tag into an empty store
+   (`gufo extension install https://github.com/<owner>/ideogram46-gufo-extension@<commit>`)
+   and once more from a clean clone with the network unavailable, then serve
+   one request from that store.
+5. Registry: `extensions/ideogram46.json` with the digest from
+   `tools/registry.py digest <clean clone of the release commit>`, then
+   `tools/registry.py index`, `check` and `verify ideogram46 --base origin/main`.
