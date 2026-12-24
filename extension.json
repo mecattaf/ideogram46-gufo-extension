@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "ideogram46",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "api_version": ">= 0.3.122, < 0.3.123",
   "entry": "ideogram46_register",
   "registration_target": "gufo_ideogram46",
@@ -182,6 +182,7 @@
     "LICENSES/MIT-ming-image-gufo-extension.txt",
     "LICENSES/MIT-krea2-gufo-extension.txt",
     "LICENSES/MIT-gufo.txt",
+    "LICENSES/Zlib-avx_mathfun.txt",
     "THIRD_PARTY_NOTICES.md"
   ],
   "production_paths": {

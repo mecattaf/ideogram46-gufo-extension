@@ -1163,19 +1163,38 @@ Matrix Runtime::Convolve(const Matrix& x, int height, int width,
   const auto w_name = std::string(prefix) + ".weight";
   const auto b_name = std::string(prefix) + ".bias";
   const auto& w_meta = W().Get(w_name);
-  const auto w = Weight(w_name);
   const bool has_bias = W().Contains(b_name);
+
+  // The loader pins the shapes of the text tower and the transformer, not
+  // the VAE's, so everything this function indexes is checked here, before
+  // any device work: an OIHW weight with a 1x1 or 3x3 kernel (the only ones
+  // implemented below), as many input channels as x has, one bias value per
+  // output channel, and x holding height * width pixels.
+  if (w_meta.shape.size() != 4)
+    throw std::runtime_error("Ideogram 4.6 convolution weight " + w_name +
+                             " has rank " + std::to_string(w_meta.shape.size()) +
+                             ", expected 4");
+  const int cout = w_meta.shape[0];
+  const int cin = w_meta.shape[1];
+  const int kh = w_meta.shape[2];
+  const int kw = w_meta.shape[3];
+  const bool kernel1 = kh == 1 && kw == 1 && stride == 1 && upscale == 1;
+  const bool kernel3 = kh == 3 && kw == 3;
+  if (cout < 1 || cin != x.cols || !(kernel1 || kernel3) ||
+      (has_bias && W().Get(b_name).numel() != static_cast<std::size_t>(cout)))
+    throw std::runtime_error("Ideogram 4.6 convolution " + std::string(prefix) +
+                             " has an unsupported weight or bias shape");
+  if (height < 1 || width < 1 ||
+      static_cast<long long>(height) * width != x.rows)
+    throw std::logic_error("Ideogram 4.6 convolution input is not height * width pixels");
+
+  const auto w = Weight(w_name);
   Matrix b;
   if (has_bias)
     b = Weight(b_name);
 
-  const int kh = w_meta.shape[2];
-  const int kw = w_meta.shape[3];
-  const int cout = w_meta.shape[0];
-  const int cin = w_meta.shape[1];
-
   // 1x1 conv is just a linear projection.
-  if (kh == 1 && kw == 1 && stride == 1 && upscale == 1) {
+  if (kernel1) {
     Matrix out = New(height * width, cout);
     Matmul(x, w, out, has_bias ? &b : nullptr, true);
     return out;
@@ -1224,6 +1243,10 @@ Matrix Runtime::Convolve(const Matrix& x, int height, int width,
 
 Matrix Runtime::SingleHeadAttention512(const Matrix& q, const Matrix& k,
                                        const Matrix& v) {
+  // The kernel reads 512 values per row of q, k and v.
+  if (q.cols != 512 || k.cols != 512 || v.cols != 512 || k.rows != q.rows ||
+      v.rows != q.rows)
+    throw std::runtime_error("Ideogram 4.6 VAE attention expects [n, 512] q, k and v");
   Matrix out = New(q.rows, 512);
   SingleHeadAttention512Kernel<<<(q.rows + 7) / 8, 256, 0, stream_>>>(
       CPtr(q), CPtr(k), CPtr(v), Ptr(out), q.rows);
@@ -1232,6 +1255,9 @@ Matrix Runtime::SingleHeadAttention512(const Matrix& q, const Matrix& k,
 }
 
 Matrix Runtime::SliceFirstHalfChannels(const Matrix& src64) {
+  if (src64.cols != 64)
+    throw std::runtime_error("Ideogram 4.6 VAE encoder output has " +
+                             std::to_string(src64.cols) + " channels, expected 64");
   Matrix out = New(src64.rows, 32);
   SliceFirstHalfChannelsKernel<<<Blocks(src64.rows), 256, 0, stream_>>>(
       CPtr(src64), Ptr(out), src64.rows);

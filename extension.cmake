@@ -7,7 +7,8 @@
 # and the generic attention path from
 # accemlcc/krea2-gufo-extension@e2dd76d01abb7e67a3773ed4ff68959cb87f409f; all MIT,
 # themselves forked from Gufo's Qwen-Image-2.1 runtime (MIT). Translated parts
-# of the Apache-2.0 reference are listed in THIRD_PARTY_NOTICES.md.
+# of the Apache-2.0 reference and of the Zlib avx_mathfun are listed in
+# THIRD_PARTY_NOTICES.md.
 #
 # Layout. This file defines every target declared in extension.json and then
 # includes one sources.cmake fragment per area. Work packages edit only their
@@ -189,5 +190,6 @@ install(FILES
   "${IDEOGRAM46_ROOT}/LICENSES/MIT-ming-image-gufo-extension.txt"
   "${IDEOGRAM46_ROOT}/LICENSES/MIT-krea2-gufo-extension.txt"
   "${IDEOGRAM46_ROOT}/LICENSES/MIT-gufo.txt"
+  "${IDEOGRAM46_ROOT}/LICENSES/Zlib-avx_mathfun.txt"
   "${IDEOGRAM46_ROOT}/THIRD_PARTY_NOTICES.md"
   DESTINATION share/licenses/gufo/extensions/ideogram46)

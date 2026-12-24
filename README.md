@@ -1,6 +1,6 @@
 # ideogram46: Ideogram 4.6 dev for Gufo
 
-> **Status: 0.1.0, text-to-image and edits.** Serves
+> **Status: 0.1.1, text-to-image and edits.** Serves
 > [`ideogram-ai/Ideogram-4.6-dev`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev)
 > (official BF16 safetensors, revision `3293483fef40536b15b2edbb9696ecb870432493`)
 > through `gufo serve image` on AMD Strix Halo (gfx1151) with HIP. Built and
@@ -21,7 +21,7 @@
   the Euler sampler with the model's 12-step schedule, and the VAE decoder
   (and encoder, for references).
   No Python, no conversion: the published safetensors are read as they are.
-- Not in 0.1.0: negative prompts and guidance (the model is
+- Not in 0.1.1: negative prompts and guidance (the model is
   guidance-distilled), LoRA adapters, image-to-image with a start image and
   strength, masks, transparent backgrounds and the magic-prompt LoRA.
   Requests that ask for them get HTTP 400.
@@ -42,7 +42,7 @@
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.1.0
+gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.1.1
 gufo diagnose --section extensions   # provider ideogram46: available
 ```
 
@@ -62,8 +62,8 @@ own account, then fetch revision `3293483fef40536b15b2edbb9696ecb870432493`:
 gufo model install ideogram-4.6-dev
 
 # Or with any Hugging Face client; the extension reads model_index.json,
-# scheduler/, tokenizer/, text_encoder/, transformer/ and vae/ (about 35 GB)
-# and ignores assets/ and magic_prompt_lora/:
+# tokenizer/, text_encoder/, transformer/ and vae/ (about 35 GB) and opens
+# nothing under scheduler/, assets/ or magic_prompt_lora/:
 hf download ideogram-ai/Ideogram-4.6-dev \
   --revision 3293483fef40536b15b2edbb9696ecb870432493 --local-dir ./Ideogram-4.6-dev
 ```
@@ -271,11 +271,14 @@ and `tools/edit_bench.py` and `tools/evict_files.py` the benchmark helpers.
 
 ## Licence
 
-The extension's source is `MIT AND Apache-2.0`: its own code and the donor
-extensions are MIT, and the scheduler, position ids, packing and latent
-handling are translated from the Apache-2.0 Ideogram 4.6 reference code. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The model weights are under
-their own licence (above).
+The extension's source is `MIT AND Apache-2.0 AND Zlib`: its own code and the
+donor extensions are MIT, the scheduler, position ids, packing and latent
+handling are translated from the Apache-2.0 Ideogram 4.6 reference code, and
+two functions of the noise generator are translated from the Zlib-licensed
+avx_mathfun. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the
+licence texts are [LICENSE](LICENSE) and the files under [LICENSES/](LICENSES),
+all installed with the module. The model weights are under their own licence
+(above).
 
 Maintainer: mecattaf on GitHub. Issues and pull requests are welcome in this
 repository.

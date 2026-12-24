@@ -180,7 +180,7 @@ void ValidateRequest(const ext::ImageRequest& request, bool edits_enabled) {
     if (sw > L::kMaxSide || sh > L::kMaxSide || static_cast<long long>(sw) * sh > L::kMaxPixels)
       throw std::invalid_argument("reference image " + std::to_string(i) + " is " +
                                   Size(sw, sh) + " after snapping to multiples of 32; " +
-                                  "ideogram46 0.1.0 accepts references up to " +
+                                  "ideogram46 0.1 accepts references up to " +
                                   std::to_string(L::kMaxSide) + " pixels per side and " +
                                   Size(L::kMaxSide, L::kMaxSide) +
                                   " pixels in total: resize it first");
@@ -191,7 +191,7 @@ void ValidateRequest(const ext::ImageRequest& request, bool edits_enabled) {
     throw std::invalid_argument(
         std::to_string(request.images.size()) + " reference image(s) (" +
         std::to_string(tokens) + " tokens) and a " + Size(w, h) + " output (" +
-        std::to_string(image_tokens) + " tokens) exceed ideogram46 0.1.0's " +
+        std::to_string(image_tokens) + " tokens) exceed ideogram46 0.1's " +
         std::to_string(kMaxSequenceImageTokens) +
         " image tokens per request: use smaller references or a smaller output");
 }

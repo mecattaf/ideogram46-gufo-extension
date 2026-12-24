@@ -2,9 +2,10 @@
 
 The extension's own code is MIT ([LICENSE](LICENSE)). The scheduler, position
 ids, packing, latent normalisation and test oracles are translated from the
-Apache-2.0 Ideogram 4.6 reference code, so the SPDX expression for the
-extension is `MIT AND Apache-2.0`. The repository contains no model weights
-and no file from the weights repository.
+Apache-2.0 Ideogram 4.6 reference code, and two functions of the noise
+generator are translated from the Zlib-licensed avx_mathfun, so the SPDX
+expression for the extension is `MIT AND Apache-2.0 AND Zlib`. The repository
+contains no model weights and no file from the weights repository.
 
 | Project | Used for | License | Revision | Source |
 | --- | --- | --- | --- | --- |
@@ -15,7 +16,7 @@ and no file from the weights repository.
 | Ideogram 4.6 reference code | Specification of the pipeline. Translated, no code copied verbatim: the timestep schedule (`src/ideogram46/host/schedule.cpp`), position ids, segment and indicator arrays (`host/positions.cpp`), latent packing (`host/packing.cpp`), the prompt template (`host/prompt.cpp`), reference preprocessing (`host/request.cpp`, `host/resize.cpp`), the latent denormalisation, unpack order and `round((x + 1) * 127.5)` conversion of `_decode` (`hip/vae/vae_host.cpp`, `pipeline_ideogram4_6.py:960-978`), the reference-image preparation, pixel scaling, latent normalisation and 4x4 packing of `_encode_reference_image` (`hip/vae/vae_host.cpp`, `pipeline_ideogram4_6.py:536-577`), the DiT forward and Euler loop semantics (`hip/dit/dit.cpp`: `modeling_ideogram4_6.py` `Ideogram4_6Transformer.forward`, the block, `EmbedScalar`, `FinalLayer`; the sampling loop of `pipeline_ideogram4_6.py`). Changes: C++ translation; each file names the function it translates | `Apache-2.0` | `8d4685de27e2ba222dee8c757842c923f4cbb67d` | [ideogram-oss/ideogram4.6](https://github.com/ideogram-oss/ideogram4.6) |
 | granite-gufo-extension | The Pillow-compatible bicubic resize (`src/ideogram46/host/resize.cpp`, from `ResizeRgbBicubic` in `src/granite/image.cpp`). Changes: the filter argument multiplies by `1 / filterscale` as Pillow does; int64 sums; renamed types | `Apache-2.0` | `5425dae4e05075ac368869e5a32045fa1143dfe0` | [mecattaf/granite-gufo-extension](https://github.com/mecattaf/granite-gufo-extension) |
 | Pillow | Algorithm only, reimplemented: the separable bicubic resampling of `src/libImaging/Resample.c` (support, coefficient normalisation, 22-bit fixed point, rounding and clipping) that `host/resize.cpp` reproduces byte for byte. No Pillow code is copied | `MIT-CMU` (HPND) | 12.3.0 (behaviour checked against) | [python-pillow/Pillow](https://github.com/python-pillow/Pillow) |
-| avx_mathfun (as shipped in PyTorch `aten/src/ATen/native/cpu/avx_mathfun.h`) | `log256_ps` and `sincos256_ps` translated to scalar float code in `src/ideogram46/host/noise.cpp`, so that `TorchRandn` reproduces torch's AVX2 `normal` kernel bit for bit. Changes: one lane instead of eight; explicit `std::fma` where the torch build fuses | `Zlib` | PyTorch 2.13.0 | [pytorch/pytorch](https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/cpu/avx_mathfun.h) |
+| avx_mathfun (as shipped in PyTorch `aten/src/ATen/native/cpu/avx_mathfun.h`) | `log256_ps` and `sincos256_ps` translated to scalar float code in `src/ideogram46/host/noise.cpp` (`Log256`, `SinCos256` and their constants), so that `TorchRandn` reproduces torch's AVX2 `normal` kernel bit for bit. avx_mathfun.h is Copyright (C) 2012 Giovanni Garberoglio and is based on sse_mathfun.h, Copyright (C) 2007 Julien Pommier. Changes: one lane instead of eight; explicit `std::fma` where the torch build fuses; the source file says that it is an altered version | `Zlib` | PyTorch 2.13.0 (`cf30153c4c131c8164ee7798e5022d810682e2cb`) | [pytorch/pytorch](https://github.com/pytorch/pytorch/blob/v2.13.0/aten/src/ATen/native/cpu/avx_mathfun.h) |
 | ROCm HIP, hipBLAS, hipBLASLt | Linked from the Gufo SDK's ROCm; not vendored | `MIT` | the SDK's | [ROCm](https://github.com/ROCm) |
 | ICU | NFC normalisation and the pre-tokenizer regex, linked through pkg-config; not vendored | `Unicode-3.0` | the system's | [unicode-org/icu](https://github.com/unicode-org/icu) |
 
@@ -27,6 +28,7 @@ and no file from the weights repository.
 | [LICENSES/MIT-ming-image-gufo-extension.txt](LICENSES/MIT-ming-image-gufo-extension.txt) | ming-image-gufo-extension |
 | [LICENSES/MIT-krea2-gufo-extension.txt](LICENSES/MIT-krea2-gufo-extension.txt) | krea2-gufo-extension |
 | [LICENSES/MIT-gufo.txt](LICENSES/MIT-gufo.txt) | Gufo |
+| [LICENSES/Zlib-avx_mathfun.txt](LICENSES/Zlib-avx_mathfun.txt) | avx_mathfun and sse_mathfun: both copyright notices and the zlib licence text |
 
 All of these are installed with the module.
 

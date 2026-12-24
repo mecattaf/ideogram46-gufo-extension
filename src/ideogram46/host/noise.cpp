@@ -10,7 +10,7 @@
 //     per 16 values. On x86-64 torch runs that kernel on AVX2 and on AVX512
 //     CPUs (REGISTER_DISPATCH maps the AVX512 slot to the AVX2 kernel). It is
 //     Box-Muller with avx_mathfun's log256_ps and sincos256_ps (cephes
-//     polynomials, zlib licence; THIRD_PARTY_NOTICES.md),
+//     polynomials),
 //     theta = float(2 pi) * u2 in float, and fma(r * cos, std, mean). The
 //     torch wheel is built with FMA contraction; the std::fma calls below
 //     reproduce where its compiler fused (gate G4, tests/host/noise_test.cpp);
@@ -20,6 +20,14 @@
 //     sample cached for the next value.
 // Not reproduced: torch's generic (non-AVX2) kernel used on other CPUs.
 // Compiled with -ffp-contract=off (host/sources.cmake).
+//
+// Log256 and SinCos256 below, with their constants, are an altered version
+// of log256_ps and sincos256_ps of avx_mathfun.h (Copyright (C) 2012 Giovanni
+// Garberoglio, based on sse_mathfun.h, Copyright (C) 2007 Julien Pommier;
+// zlib licence), translated from AVX2 intrinsics to scalar C++ from the copy
+// in PyTorch 2.13.0 (aten/src/ATen/native/cpu/avx_mathfun.h). This file is
+// not the original software. The notices and the licence text are in
+// LICENSES/Zlib-avx_mathfun.txt.
 #include "ideogram46/host/noise.hpp"
 
 #include <algorithm>
