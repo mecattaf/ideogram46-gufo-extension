@@ -5,6 +5,64 @@ gate, with every number measured. Evidence labels: **written**, **compiled**,
 **cpu-tested**, **reference-captured**, **measured**. A skipped test is not a
 pass.
 
+## What 0.1.1 changes and what was run again
+
+Every gate number in the sections below was measured on 0.1.0's code. 0.1.1
+changes no arithmetic. It adds the zlib notices for the two functions that
+the noise generator translates from avx_mathfun, checks the shapes of the
+VAE's tensors before the convolution, the 512-wide attention and the moments
+slice, says "ideogram46 0.1" instead of "ideogram46 0.1.0" in two error
+messages, and corrects the README.
+
+Run again on 0.1.1's code commit
+(`2c1d11a03e105e7f08a5445df200d4912793c3e3`) with Gufo 0.44.0 (`6162ae2b`).
+Each GPU job had the GPU to itself. Other jobs used the host's CPU at times,
+which can change the timings below but not the results.
+The in-tree jobs ran on the tree just before it was committed; the commit
+differs from it in `README.md` only.
+
+- **CPU tests** (cpu-tested): `ctest -L cpu -R '^ideogram46\.'` with the real
+  weights, 37 pass and `host.rope_full` is skipped as before.
+- **GPU unit tests** (measured, `ideogram46-r011-gpu-tests-20261224T180449Z`):
+  every case of the VAE, attention, DiT and encoder test programs, 39 of 39
+  pass and none is skipped. They include the G6 attention oracle and every
+  kind of decoder convolution against FP64 CPU code.
+- **G9** (measured, `ideogram46-r011-check-20261224T175433Z`): case A
+  58.876 dB with mean abs 0.0841, case C 59.426 dB with 0.0742. These are
+  0.1.0's values.
+- **Images**: the parity driver's image of case B (1024x1024, seed 42) and of
+  the edit case D are byte-identical to 0.1.0's, and so are the five sample
+  images that the benchmark run served (512x512 to 1344x1344).
+- **G12** on case D (measured, same job): latent mean rel L2 0.005638,
+  positions 0 of 3,072 mismatches, cosine 0.999945, 53.38 dB. These are
+  0.1.0's values.
+- **G13** (measured): with the module built from the tree, and again with
+  the module installed by URL from the commit
+  (`ideogram46-r011-url-smoke-20261224T180110Z`). Both times the served PNG
+  was byte-identical to the driver's, the repeat was identical, all nine bad
+  requests returned 400 with a 200 after each, the server exited 0, and one
+  served edit (case D) was byte-identical to the driver's. From the
+  URL-installed module the server was ready in 0.36 s; the first request took
+  41.2 s and the second 33.9 s; the edit took 54.6 s first and 47.1 s warm.
+  The out-of-envelope edit now answers "... ideogram46 0.1 accepts references
+  up to 2048 pixels per side ...".
+- **Malformed VAE files** (measured, the `r011-check` job): two copies of the
+  VAE file in which the header shape of `decoder.conv_in.weight`
+  (`[512, 32, 3, 3]`) was rewritten, once to rank 2 (`[512, 288]`) and once
+  to `[256, 64, 3, 3]`, with the data bytes unchanged. `ideogram46_parity vae`
+  stopped with "convolution weight vae.decoder.conv_in.weight has rank 2,
+  expected 4" and with "convolution vae.decoder.conv_in has an unsupported
+  weight or bias shape". The same job then decoded the real VAE (G9 above).
+  0.1.0 read `shape[2]` and `shape[3]` of such a weight without checking its
+  rank. No test in the tree feeds a malformed VAE, because the loader refuses
+  a synthetic directory earlier, at the pinned text-encoder shapes; this was a
+  manual check with the real model directory and a rewritten VAE header.
+
+Not run again on 0.1.1: G5, G7, G8, G10 and G11 against the reference
+capture for cases A and C; the six task-quality captions; the server with
+`--ideogram46-attention generic`; the 2048x2048 memory point. 0.1.0 itself
+was not run against the malformed files.
+
 ## What is compared
 
 - **Reference**: the official code `ideogram-oss/ideogram4.6` at
@@ -281,6 +339,14 @@ files) was installed twice with Gufo 0.44.0 (`6162ae2`, extension API
   digest, and the clone had no new or ignored files afterwards. The install
   downloads nothing.
 
+0.1.1's code commit (`2c1d11a03e105e7f08a5445df200d4912793c3e3`) was
+installed the same two ways: by URL into an empty store (`ideogram46 0.1.1
+[installed, ready]`, provider available, extension API 0.3.122) and from a
+clean clone with no network. Both stores record the tree digest
+`sha256:27f78a7bb28a0a10b4afb055e46516687e9efa63ccd8b7a3370ea48cd72ffa1f`,
+and the clone had no new or ignored files afterwards. The G13 check and the
+benchmarks of 0.1.1 ran from the URL-installed store.
+
 ## Edits (G12)
 
 G12 compares one edit (case D) with the official pipeline's edit of the same
@@ -455,8 +521,11 @@ So a host needs about 37 GiB of GPU-visible memory for requests up to
 - Edits other than case D against a reference capture; edits at the edge of
   the reference envelope (memory and time there are estimated from the
   2048x2048 generation, not measured).
-- The serve path at sizes other than 1024x1024, 768x1344, 1344x768 and
-  512x512; concurrent requests and client cancellation through HTTP.
+- The serve path was compared with the parity driver at 1024x1024 only. The
+  task-quality captions were served at 1024x1024, 768x1344 and 1344x768, and
+  the benchmarks at 512x512, 1024x1024, 1344x1344, 1664x928 and 928x1664,
+  without a driver image to compare with. Concurrent requests and client
+  cancellation through HTTP were not run.
 - End-to-end sizes other than 1024x1024 and 1664x928 with 12 steps
   (2048x2048 ran with 2 steps, for memory only); steps other than 12 against
   the reference.

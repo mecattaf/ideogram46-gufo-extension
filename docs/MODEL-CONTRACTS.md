@@ -1,6 +1,6 @@
 # Model contracts
 
-Status: integrated, release candidate 0.1.0 (text-to-image and edits; the scaffold froze the interfaces at `scaffold-1`). This
+Status: released as 0.1.0 and 0.1.1 (text-to-image and edits; the scaffold froze the interfaces at `scaffold-1`). This
 file records the interfaces the work packages built against. Evidence labels used in this repository:
 written / compiled / cpu-tested / reference-captured / measured. A skipped
 test is not a pass.

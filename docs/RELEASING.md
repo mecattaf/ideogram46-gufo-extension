@@ -36,7 +36,7 @@ must pass after any manifest change.
 1. Build the module: `gufo extension install <checkout> --yes` into an empty
    store; `gufo diagnose --section extensions` shows `ideogram46` available.
 2. In-tree build and CPU tests: `ctest -L cpu -R '^ideogram46\.'`, with
-   `GUFO_IDEOGRAM46_MODEL` pointing at the weights (34 pass; `host.rope_full`
+   `GUFO_IDEOGRAM46_MODEL` pointing at the weights (37 pass; `host.rope_full`
    runs only with the full MRoPE tables from `tools/reference/host_twin.py`).
 3. GPU stage gates with the parity driver against a reference capture
    (`tools/reference/capture.py`, then `tools/compare_stages.py`): G5
@@ -54,6 +54,12 @@ must pass after any manifest change.
    `git grep -nE 'getenv|dlopen|popen|system\(|socket\(|fork\(|exec[lv]p?\(|__asm|curl' -- src`
    prints nothing; no namespace-scope object with a side-effecting
    constructor; no file from the weights repository in the tree.
+   Licences: every project in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)
+   whose code is copied or translated has its copyright notice and licence
+   text in a file under `LICENSES/`, and that file is listed in
+   `extension.json` (`licenses`) and in the install rule of
+   `extension.cmake`. 0.1.0 named avx_mathfun and its zlib licence without
+   shipping the notice; 0.1.1 added `LICENSES/Zlib-avx_mathfun.txt`.
 6. Benchmarks with Gufo's `tools/bench/model-bench.py` (see
    [BENCHMARKS.md](BENCHMARKS.md)), with
    `--drop-caches "python3 tools/evict_files.py <model dir>"` for the loading
@@ -64,6 +70,14 @@ must pass after any manifest change.
    three suites (`single-request`, `loading`, `memory`) with `todo` results:
    model-bench records `memory` first and refuses to write a file in which a
    required suite is missing.
+
+A release that changes the loader or the VAE path also repeats 0.1.1's
+malformed-file check: copy the model directory with symlinks, rewrite one VAE
+tensor's shape in the safetensors header (same element count) and require
+`ideogram46_parity vae --model <copy>` to stop with the extension's own
+error. The loader pins the shapes of the text tower and the transformer and
+refuses anything else at load; the VAE's shapes are checked where they are
+used (`Runtime::Convolve`, the 512-wide attention, the moments slice).
 
 ## Cutting the release
 

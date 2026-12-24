@@ -196,12 +196,16 @@ settings):
 
 | Request | Total | Denoise |
 | --- | ---: | ---: |
-| Generation 512x512 | 8.46 s | 8.14 s |
-| Generation 1024x1024 | 35.93 s | 34.87 s |
-| Generation 1344x1344 | 71.29 s | 69.00 s |
-| Generation 1664x928 | 57.80 s | 56.00 s |
-| Generation 928x1664 | 57.94 s | 56.04 s |
-| Edit, one 1024x1024 reference, 1024x1024 output | 47.15 s | 45.46 s |
+| Generation 512x512 | 8.47 s | 8.16 s |
+| Generation 1024x1024 | 35.99 s | 34.94 s |
+| Generation 1344x1344 | 72.50 s | 70.20 s |
+| Generation 1664x928 | 58.68 s | 56.88 s |
+| Generation 928x1664 | 66.21 s | 63.89 s |
+| Edit, one 1024x1024 reference, 1024x1024 output | 48.13 s | 46.45 s |
+
+Other jobs used the host's CPU during this run, and the 928x1664 row is
+about 8 s slower for it (0.1.0 measured 57.94 s with the same arithmetic);
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md) has the per-request times.
 
 ## Quality
 
@@ -225,7 +229,7 @@ correctly.
 - No guidance, negative prompt, LoRA, start-image image-to-image, masks or
   transparency.
 - Edits: the reference envelope is narrower than the model's (the model
-  allows references up to 4096x4096 and 20,480 reference tokens; 0.1.0
+  allows references up to 4096x4096 and 20,480 reference tokens; 0.1
   accepts what fits the measured memory of a 2048x2048 generation, above).
   The official pipeline's optional "snapback" post-process is not
   implemented. With `size` omitted or `auto`, Gufo's host picks about one
