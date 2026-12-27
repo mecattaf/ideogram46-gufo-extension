@@ -1,5 +1,5 @@
 # Text encoder (owner WP3).
-ideogram46_hip_sources(gufo_ideogram46_hip text_encoder.cpp text_ops.hip)
+ideogram46_hip_sources(gufo_ideogram46_hip text_encoder.cpp text_ops.hip magic_prompt_lora.cpp magic_prompt_ops.hip)
 ideogram46_sources(ideogram46_encoder_test ${IDEOGRAM46_ROOT}/tests/encoder/encoder_test.cpp)
 # Synthetic kernel cases: a HIP device, no weights.
 foreach(_ideogram46_case IN ITEMS rmsnorm rope_table qk_norm_rope attention_causal gather_tap rejects_bad_ids)
