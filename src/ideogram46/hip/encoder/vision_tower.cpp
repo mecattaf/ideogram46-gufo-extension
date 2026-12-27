@@ -27,7 +27,6 @@ constexpr int kVisPatch = 16;
 constexpr int kVisMerge = 2;
 constexpr int kVisPatchDim = 3 * 2 * kVisPatch * kVisPatch;  // 1536
 constexpr int kVisPosGrid = 48;                              // 48x48 = 2304
-constexpr int kVisOutHidden = 4096;
 constexpr float kVisEps = 1e-6F;
 constexpr double kVisRopeTheta = 10000.0;
 constexpr int kDeepstackLayers[3] = {8, 16, 24};
