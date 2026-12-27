@@ -19,6 +19,7 @@
 
 #include "ideogram46/config.hpp"
 #include "ideogram46/hip/encoder/text_ops.hpp"
+#include "ideogram46/hip/encoder/vision_tower.hpp"
 
 namespace gufo::models::ideogram46::hip {
 namespace {
@@ -387,12 +388,27 @@ MagicPromptGenerator::MagicPromptGenerator(Runtime& rt, const MagicPromptAssets&
 
 std::vector<std::int32_t> MagicPromptGenerator::Generate(
     std::span<const std::int32_t> prompt_ids, const MagicPromptGenConfig& cfg,
-    const ext::CancellationCheck& cancelled) {
+    const ext::CancellationCheck& cancelled, const Matrix* image_embeds,
+    const Matrix* deepstack) {
   using T = TextConfig;
   if (prompt_ids.empty())
     throw std::invalid_argument("MagicPromptGenerator: empty prompt");
   const int n_prompt = static_cast<int>(prompt_ids.size());
   const int max_total = std::min(T::kMaxTokens, n_prompt + std::max(1, cfg.max_new_tokens));
+
+  // Locate <|image_pad|> (151655) positions in prefill prompt for vision injection.
+  std::vector<int> img_positions;
+  if (image_embeds != nullptr && image_embeds->rows > 0) {
+    for (int i = 0; i < n_prompt; ++i) {
+      if (prompt_ids[static_cast<std::size_t>(i)] == 151655)
+        img_positions.push_back(i);
+    }
+    if (static_cast<int>(img_positions.size()) != image_embeds->rows) {
+      throw std::runtime_error("MagicPromptGenerator: image_pad count (" +
+                               std::to_string(img_positions.size()) + ") != vision tokens (" +
+                               std::to_string(image_embeds->rows) + ")");
+    }
+  }
 
   MagicPromptLoraGuard guard(rt_, assets_);
 
@@ -412,6 +428,13 @@ std::vector<std::int32_t> MagicPromptGenerator::Generate(
     std::vector<std::uint32_t> tok(step_ids.begin(), step_ids.end());
     Matrix h = rt_.Lookup(rt_.Weight(std::string(kLmPrefix) + "embed_tokens.weight"), tok);
     rt_.Synchronize();
+
+    // Inject Qwen3-VL vision embeddings into <|image_pad|> rows during prefill.
+    if (start_pos == 0 && image_embeds != nullptr && !img_positions.empty()) {
+      for (std::size_t k = 0; k < img_positions.size(); ++k) {
+        rt_.CopyRows(*image_embeds, static_cast<int>(k), h, img_positions[k], 1);
+      }
+    }
 
     // Slice RoPE rows [start_pos, start_pos + n)
     text::RopeTables rope_step;
@@ -463,6 +486,18 @@ std::vector<std::int32_t> MagicPromptGenerator::Generate(
       Matrix mlp = rt_.GatedMlp(m, lp + "mlp.gate_proj.weight", lp + "mlp.up_proj.weight",
                                 lp + "mlp.down_proj.weight");
       rt_.AddInplace(out, mlp);
+      // Add DeepStack vision features after text decoder layers 0, 1, 2 during prefill.
+      if (start_pos == 0 && deepstack != nullptr && l < 3 && !img_positions.empty() &&
+          deepstack[l].data != nullptr && deepstack[l].rows == static_cast<int>(img_positions.size())) {
+        Matrix ds_row = rt_.New(1, T::kHidden);
+        Matrix h_row = rt_.New(1, T::kHidden);
+        for (std::size_t k = 0; k < img_positions.size(); ++k) {
+          rt_.CopyRows(deepstack[l], static_cast<int>(k), ds_row, 0, 1);
+          rt_.CopyRows(out, img_positions[k], h_row, 0, 1);
+          rt_.AddInplace(h_row, ds_row);
+          rt_.CopyRows(h_row, 0, out, img_positions[k], 1);
+        }
+      }
       h = std::move(out);
     }
 
@@ -618,6 +653,64 @@ std::string MagicPromptGenerator::ExpandTextToImage(
   const auto gen2 = Generate(ids2, cfg, cancelled);
   const std::string caption = DecodeTokensFromFile(tokenizer_json_path, gen2);
   return caption.empty() ? short_prompt : caption;
+}
+
+std::string MagicPromptGenerator::ExpandEdit(
+    const std::string& edit_request, std::span<const ext::ImageBuffer> images,
+    const std::string& text_encoder_safetensors_path, std::uint64_t seed,
+    const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
+    const std::string& tokenizer_json_path, const ext::CancellationCheck& cancelled) {
+  if (images.empty() || assets_.edit_system_prompt.empty())
+    return edit_request;
+
+  // 1. Encode each reference image with the Qwen3-VL VisionTower + visual LoRA.
+  VisionTower vision(rt_, text_encoder_safetensors_path, assets_.adapter_path, assets_.scale);
+  std::vector<VisionTokens> encoded;
+  encoded.reserve(images.size());
+  int total_tokens = 0;
+  for (const auto& img : images) {
+    if (cancelled && cancelled())
+      throw std::runtime_error("magic prompt edit cancelled");
+    auto vt = vision.Encode(img, 512 * 512);
+    total_tokens += vt.num_tokens();
+    encoded.push_back(std::move(vt));
+  }
+
+  // 2. Concatenate image embeddings & deepstack[0..2] across all reference images.
+  Matrix all_embeds = rt_.New(total_tokens, TextConfig::kHidden);
+  Matrix all_ds[3];
+  for (int ds = 0; ds < 3; ++ds)
+    all_ds[ds] = rt_.New(total_tokens, TextConfig::kHidden);
+  int offset = 0;
+  for (const auto& vt : encoded) {
+    const int cnt = vt.num_tokens();
+    rt_.CopyRows(vt.embeds, 0, all_embeds, offset, cnt);
+    for (int ds = 0; ds < 3; ++ds)
+      rt_.CopyRows(vt.deepstack[ds], 0, all_ds[ds], offset, cnt);
+    offset += cnt;
+  }
+
+  // 3. Build official Qwen3-VL image_to_image chat prompt.
+  std::string user_text;
+  for (std::size_t i = 0; i < images.size(); ++i) {
+    const std::string ar = ReducedAspectRatio(images[i].width, images[i].height);
+    user_text += "Image " + std::to_string(i + 1) + " (aspect ratio " + ar +
+                 "): <|vision_start|>";
+    for (int t = 0; t < encoded[i].num_tokens(); ++t)
+      user_text += "<|image_pad|>";
+    user_text += "<|vision_end|>\n";
+  }
+  user_text += "Edit request: " + edit_request;
+
+  const std::string chat = FormatChatPrompt(assets_.edit_system_prompt, user_text);
+  const auto prompt_ids = encode(chat);
+
+  MagicPromptGenConfig cfg = assets_.gen_config;
+  cfg.seed = seed;
+  cfg.max_new_tokens = 1024;
+  const auto gen = Generate(prompt_ids, cfg, cancelled, &all_embeds, all_ds);
+  const std::string caption = DecodeTokensFromFile(tokenizer_json_path, gen);
+  return caption.empty() ? edit_request : caption;
 }
 
 }  // namespace gufo::models::ideogram46::hip

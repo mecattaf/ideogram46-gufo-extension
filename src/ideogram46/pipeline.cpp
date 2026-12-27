@@ -194,8 +194,7 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
     const auto prompt_start = Clock::now();
     impl_->encoder.Load();
     auto active_ids = ids;
-    if (impl_->options.magic_prompt && !has_references &&
-        !request.prompt.empty() && request.prompt.front() != '{') {
+    if (impl_->options.magic_prompt && !request.prompt.empty() && request.prompt.front() != '{') {
       if (!impl_->magic_prompt_loaded_) {
         impl_->magic_prompt_loaded_ = true;
         const auto mp_dir =
@@ -207,7 +206,8 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
           impl_->magic_prompt_gen_ =
               std::make_unique<hip::MagicPromptGenerator>(rt, *impl_->magic_prompt_assets_);
           std::cerr << "[ideogram46] magic_prompt_lora loaded: lm_pairs="
-                    << impl_->magic_prompt_assets_->lm_pairs.size() << "\n";
+                    << impl_->magic_prompt_assets_->lm_pairs.size()
+                    << " visual_pairs=" << impl_->magic_prompt_assets_->visual_pair_count << "\n";
         } else {
           std::cerr << "[ideogram46] magic_prompt_lora unavailable: " << mp_err << "\n";
         }
@@ -216,17 +216,28 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
         const auto tok_path =
             (std::filesystem::path(impl_->options.model_root) / "tokenizer" / "tokenizer.json")
                 .string();
-        const std::string expanded = impl_->magic_prompt_gen_->ExpandTextToImage(
-            request.prompt, request.width, request.height,
-            static_cast<std::uint64_t>(request.seed),
-            [&](std::string_view text) { return impl_->tokenizer.Encode(text); }, tok_path,
-            cancelled);
+        const std::string expanded =
+            has_references
+                ? impl_->magic_prompt_gen_->ExpandEdit(
+                      request.prompt, request.images,
+                      (std::filesystem::path(impl_->options.model_root) / "text_encoder" /
+                       "model.safetensors")
+                          .string(),
+                      static_cast<std::uint64_t>(request.seed),
+                      [&](std::string_view text) { return impl_->tokenizer.Encode(text); },
+                      tok_path, cancelled)
+                : impl_->magic_prompt_gen_->ExpandTextToImage(
+                      request.prompt, request.width, request.height,
+                      static_cast<std::uint64_t>(request.seed),
+                      [&](std::string_view text) { return impl_->tokenizer.Encode(text); },
+                      tok_path, cancelled);
         if (!expanded.empty() && expanded != request.prompt) {
           active_ids = TokenizePrompt(impl_->tokenizer, expanded, has_references);
           layout.text_tokens = static_cast<int>(active_ids.size());
           positions = PositionIds(layout);
           rope = DitRopeTables(positions);
-          std::cerr << "[ideogram46] magic_prompt expanded chars=" << expanded.size()
+          std::cerr << "[ideogram46] magic_prompt expanded ("
+                    << (has_references ? "edit" : "t2i") << ") chars=" << expanded.size()
                     << " tokens=" << active_ids.size() << "\n";
         }
       }

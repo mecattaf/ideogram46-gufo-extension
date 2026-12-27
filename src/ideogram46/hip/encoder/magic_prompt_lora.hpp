@@ -96,9 +96,13 @@ public:
   MagicPromptGenerator(Runtime& rt, const MagicPromptAssets& assets);
 
   /// Generates new token IDs (excluding prompt_ids and trailing EOS).
+  /// When ``image_embeds`` is non-empty, replaces ``<|image_pad|>`` (151655)
+  /// token embeddings during prefill and adds ``deepstack[0..2]`` at layers 0..2.
   std::vector<std::int32_t> Generate(std::span<const std::int32_t> prompt_ids,
                                      const MagicPromptGenConfig& cfg,
-                                     const ext::CancellationCheck& cancelled);
+                                     const ext::CancellationCheck& cancelled,
+                                     const Matrix* image_embeds = nullptr,
+                                     const Matrix* deepstack = nullptr);
 
   /// Two-pass official T2I prompt expansion (brief -> minified JSON caption).
   std::string ExpandTextToImage(const std::string& short_prompt, int width, int height,
@@ -106,6 +110,15 @@ public:
                                 const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
                                 const std::string& tokenizer_json_path,
                                 const ext::CancellationCheck& cancelled);
+
+  /// Single-pass official Edit prompt expansion using Qwen3-VL VisionTower.
+  std::string ExpandEdit(const std::string& edit_request,
+                         std::span<const ext::ImageBuffer> images,
+                         const std::string& text_encoder_safetensors_path,
+                         std::uint64_t seed,
+                         const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
+                         const std::string& tokenizer_json_path,
+                         const ext::CancellationCheck& cancelled);
 
 private:
   Runtime& rt_;
