@@ -17,6 +17,8 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <filesystem>
+#include <iostream>
 #include <mutex>
 #include <stdexcept>
 #include <string>
@@ -29,6 +31,7 @@
 #include "ideogram46/hip/common/observe.hpp"
 #include "ideogram46/hip/common/runtime.hpp"
 #include "ideogram46/hip/dit/dit.hpp"
+#include "ideogram46/hip/encoder/magic_prompt_lora.hpp"
 #include "ideogram46/hip/encoder/text_encoder.hpp"
 #include "ideogram46/hip/vae/vae.hpp"
 #include "ideogram46/hip/vae/vae_host.hpp"
@@ -98,6 +101,9 @@ struct Pipeline::Impl {
   hip::TextEncoder encoder;
   hip::Dit dit;
   hip::Vae vae;
+  bool magic_prompt_loaded_{false};
+  std::optional<hip::MagicPromptAssets> magic_prompt_assets_;
+  std::unique_ptr<hip::MagicPromptGenerator> magic_prompt_gen_;
   std::mutex mutex;
   std::atomic<bool> lost{false};
 };
@@ -187,9 +193,45 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
   try {
     const auto prompt_start = Clock::now();
     impl_->encoder.Load();
+    auto active_ids = ids;
+    if (impl_->options.magic_prompt && !has_references &&
+        !request.prompt.empty() && request.prompt.front() != '{') {
+      if (!impl_->magic_prompt_loaded_) {
+        impl_->magic_prompt_loaded_ = true;
+        const auto mp_dir =
+            (std::filesystem::path(impl_->options.model_root) / "magic_prompt_lora").string();
+        hip::MagicPromptAssets assets;
+        std::string mp_err;
+        if (hip::MagicPromptAssets::Load(mp_dir, assets, mp_err)) {
+          impl_->magic_prompt_assets_ = std::move(assets);
+          impl_->magic_prompt_gen_ =
+              std::make_unique<hip::MagicPromptGenerator>(rt, *impl_->magic_prompt_assets_);
+          std::cerr << "[ideogram46] magic_prompt_lora loaded: lm_pairs="
+                    << impl_->magic_prompt_assets_->lm_pairs.size() << "\n";
+        } else {
+          std::cerr << "[ideogram46] magic_prompt_lora unavailable: " << mp_err << "\n";
+        }
+      }
+      if (impl_->magic_prompt_gen_) {
+        const auto tok_path =
+            (std::filesystem::path(impl_->options.model_root) / "tokenizer" / "tokenizer.json")
+                .string();
+        const std::string expanded = impl_->magic_prompt_gen_->ExpandTextToImage(
+            request.prompt, request.width, request.height,
+            static_cast<std::uint64_t>(request.seed),
+            [&](std::string_view text) { return impl_->tokenizer.Encode(text); }, tok_path,
+            cancelled);
+        if (!expanded.empty() && expanded != request.prompt) {
+          active_ids = TokenizePrompt(impl_->tokenizer, expanded, has_references);
+          layout.text_tokens = static_cast<int>(active_ids.size());
+          std::cerr << "[ideogram46] magic_prompt expanded chars=" << expanded.size()
+                    << " tokens=" << active_ids.size() << "\n";
+        }
+      }
+    }
     hip::Matrix z;
     {
-      const auto features = impl_->encoder.Encode(ids, cancelled, obs);
+      const auto features = impl_->encoder.Encode(active_ids, cancelled, obs);
       rt.Synchronize();
 
       // Reference latents: the VAE encoder's mean, normalised and packed 4x4,

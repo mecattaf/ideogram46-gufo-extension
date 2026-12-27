@@ -200,6 +200,23 @@ bool MagicPromptAssets::Load(const std::string& magic_prompt_dir, MagicPromptAss
     }
   }
 
+  // 2b. system_prompts.json (official T2I brief, T2I caption, and edit prompts)
+  const std::string sys_txt = ReadTextFile(magic_prompt_dir + "/system_prompts.json");
+  if (!sys_txt.empty()) {
+    try {
+      auto s = json::parse(sys_txt);
+      if (s.is_object()) {
+        if (const auto* b = s.find("text_to_image_brief"); b && b->is_object())
+          out.t2i_brief_system_prompt = b->member_str("text");
+        if (const auto* c = s.find("text_to_image_caption"); c && c->is_object())
+          out.t2i_caption_system_prompt = c->member_str("text");
+        if (const auto* e = s.find("image_to_image"); e && e->is_object())
+          out.edit_system_prompt = e->member_str("text");
+      }
+    } catch (...) {
+    }
+  }
+
   // 3. adapter_model.safetensors header
   SafetensorsHeader adapter_hdr;
   if (!ReadSafetensorsHeader(out.adapter_path, adapter_hdr, error))
@@ -480,6 +497,127 @@ std::vector<std::int32_t> MagicPromptGenerator::Generate(
     ++cur_pos;
   }
   return generated;
+}
+
+namespace {
+
+std::string ReducedAspectRatio(int w, int h) {
+  const int g = std::gcd(std::max(1, w), std::max(1, h));
+  return std::to_string(std::max(1, w) / g) + ":" + std::to_string(std::max(1, h) / g);
+}
+
+// Reconstructs raw UTF-8 text from Qwen2 byte-level BPE token ids using
+// tokenizer.json's model.vocab and added_tokens.
+std::string DecodeTokensFromFile(const std::string& tokenizer_json_path,
+                                 std::span<const std::int32_t> ids) {
+  const std::string txt = ReadTextFile(tokenizer_json_path);
+  if (txt.empty())
+    return {};
+  json::Value root;
+  try {
+    root = json::parse(txt);
+  } catch (...) {
+    return {};
+  }
+  std::map<std::int32_t, std::string> id_to_piece;
+  if (const auto* model = root.find("model"); model && model->is_object()) {
+    if (const auto* vocab = model->find("vocab"); vocab && vocab->is_object()) {
+      for (const auto& [tok, val] : vocab->members())
+        id_to_piece[static_cast<std::int32_t>(val.as_double())] = tok;
+    }
+  }
+  if (const auto* added = root.find("added_tokens"); added && added->is_array()) {
+    for (const auto& item : added->items()) {
+      if (!item.is_object())
+        continue;
+      const auto* idv = item.find("id");
+      const auto* cv = item.find("content");
+      if (idv && cv && cv->is_string())
+        id_to_piece[static_cast<std::int32_t>(idv->as_double())] = cv->str();
+    }
+  }
+
+  // Build GPT-2 byte decoder map: unicode codepoint -> byte (0..255)
+  std::map<std::uint32_t, std::uint8_t> cp_to_byte;
+  std::uint32_t extra = 0;
+  for (int b = 0; b < 256; ++b) {
+    const bool direct = (b >= 33 && b <= 126) || (b >= 161 && b <= 172) || (b >= 174 && b <= 255);
+    cp_to_byte[direct ? static_cast<std::uint32_t>(b) : (256U + extra++)] =
+        static_cast<std::uint8_t>(b);
+  }
+
+  std::string out;
+  for (std::int32_t id : ids) {
+    if (id == 151645 || id == 151643)
+      continue;
+    const auto it = id_to_piece.find(id);
+    if (it == id_to_piece.end())
+      continue;
+    const std::string& piece = it->second;
+    std::size_t i = 0;
+    while (i < piece.size()) {
+      const auto c0 = static_cast<unsigned char>(piece[i]);
+      std::uint32_t cp = c0;
+      std::size_t step = 1;
+      if ((c0 & 0xE0U) == 0xC0U && i + 1 < piece.size()) {
+        cp = ((c0 & 0x1FU) << 6U) | (static_cast<unsigned char>(piece[i + 1]) & 0x3FU);
+        step = 2;
+      } else if ((c0 & 0xF0U) == 0xE0U && i + 2 < piece.size()) {
+        cp = ((c0 & 0x0FU) << 12U) | ((static_cast<unsigned char>(piece[i + 1]) & 0x3FU) << 6U) |
+             (static_cast<unsigned char>(piece[i + 2]) & 0x3FU);
+        step = 3;
+      } else if ((c0 & 0xF8U) == 0xF0U && i + 3 < piece.size()) {
+        cp = ((c0 & 0x07U) << 18U) | ((static_cast<unsigned char>(piece[i + 1]) & 0x3FU) << 12U) |
+             ((static_cast<unsigned char>(piece[i + 2]) & 0x3FU) << 6U) |
+             (static_cast<unsigned char>(piece[i + 3]) & 0x3FU);
+        step = 4;
+      }
+      if (const auto bit = cp_to_byte.find(cp); bit != cp_to_byte.end())
+        out.push_back(static_cast<char>(bit->second));
+      else
+        out.append(piece.data() + i, step);
+      i += step;
+    }
+  }
+  return out;
+}
+
+std::string FormatChatPrompt(const std::string& system_text, const std::string& user_text) {
+  return "<|im_start|>system\n" + system_text + "<|im_end|>\n<|im_start|>user\n" + user_text +
+         "<|im_end|>\n<|im_start|>assistant\n";
+}
+
+}  // namespace
+
+std::string MagicPromptGenerator::ExpandTextToImage(
+    const std::string& short_prompt, int width, int height, std::uint64_t seed,
+    const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
+    const std::string& tokenizer_json_path, const ext::CancellationCheck& cancelled) {
+  if (assets_.t2i_brief_system_prompt.empty() || assets_.t2i_caption_system_prompt.empty())
+    return short_prompt;
+  const std::string ar = ReducedAspectRatio(width, height);
+
+  // Pass 1: brief expansion
+  MagicPromptGenConfig cfg = assets_.gen_config;
+  cfg.seed = seed;
+  cfg.max_new_tokens = 512;
+  const std::string p1 = FormatChatPrompt(
+      assets_.t2i_brief_system_prompt, "Aspect ratio: " + ar + "\nPrompt: " + short_prompt);
+  const auto ids1 = encode(p1);
+  const auto gen1 = Generate(ids1, cfg, cancelled);
+  const std::string brief = DecodeTokensFromFile(tokenizer_json_path, gen1);
+  if (brief.empty())
+    return short_prompt;
+
+  // Pass 2: minified JSON caption composition
+  cfg.seed = seed + 1;
+  cfg.max_new_tokens = 1024;
+  const std::string p2 = FormatChatPrompt(
+      assets_.t2i_caption_system_prompt, "Aspect ratio: " + ar + "\nPrompt: " + brief);
+  const auto ids2 = encode(p2);
+  const auto gen2 = Generate(ids2, cfg, cancelled);
+  const std::string caption = DecodeTokensFromFile(tokenizer_json_path, gen2);
+  return caption.empty() ? short_prompt : caption;
 }
 
 }  // namespace gufo::models::ideogram46::hip

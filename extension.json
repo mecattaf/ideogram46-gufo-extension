@@ -82,6 +82,17 @@
         "ideogram46"
       ],
       "help": "DiT attention kernel: auto (default; resolves to fused), generic (GEMM and softmax, any head size) or fused (head_dim 256 flash attention)"
+    },
+    {
+      "name": "--ideogram46-magic-prompt",
+      "type": "boolean",
+      "commands": [
+        "serve image"
+      ],
+      "providers": [
+        "ideogram46"
+      ],
+      "help": "Expand short text-to-image prompts via magic_prompt_lora/ (two-pass brief -> JSON caption)"
     }
   ],
   "targets": {

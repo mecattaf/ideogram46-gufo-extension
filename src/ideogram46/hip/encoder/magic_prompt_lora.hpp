@@ -13,6 +13,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <gufo/ext/image.hpp>
 #include <span>
 #include <string>
@@ -52,6 +53,9 @@ struct MagicPromptAssets {
   std::size_t lm_head_offset{0};
   int lm_head_rows{0};
   int lm_head_cols{0};
+  std::string t2i_brief_system_prompt;
+  std::string t2i_caption_system_prompt;
+  std::string edit_system_prompt;
   MagicPromptGenConfig gen_config;
 
   /// Returns true if magic_prompt_lora/ exists and parses cleanly.
@@ -95,6 +99,13 @@ public:
   std::vector<std::int32_t> Generate(std::span<const std::int32_t> prompt_ids,
                                      const MagicPromptGenConfig& cfg,
                                      const ext::CancellationCheck& cancelled);
+
+  /// Two-pass official T2I prompt expansion (brief -> minified JSON caption).
+  std::string ExpandTextToImage(const std::string& short_prompt, int width, int height,
+                                std::uint64_t seed,
+                                const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
+                                const std::string& tokenizer_json_path,
+                                const ext::CancellationCheck& cancelled);
 
 private:
   Runtime& rt_;

@@ -15,6 +15,7 @@ class StageDump;
 struct PipelineOptions {
   std::string model_root;
   std::string attention{"auto"};  // --ideogram46-attention: auto | generic | fused
+  bool magic_prompt{false};        // --ideogram46-magic-prompt (T2I brief -> JSON caption)
 };
 
 /// Development-only inputs of one call (the parity driver; never set by the
