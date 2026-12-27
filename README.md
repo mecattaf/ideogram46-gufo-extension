@@ -144,8 +144,45 @@ and so on, in upload order (see the prompting guide's section on reference
 images; `tests/fixtures/prompts.json` case D is an example).
 
 The extension does not check the caption against the schema (the official
-pipeline's `CaptionVerifier` does) and does not run the magic-prompt LoRA
-that turns a short prompt into a caption.
+pipeline's `CaptionVerifier` does).
+
+### Optional Magic-Prompt LoRA (`--ideogram46-magic-prompt`)
+
+Pass `--ideogram46-magic-prompt` to `gufo serve image` to enable the official
+`magic_prompt_lora/` adapter (opt-in, off by default; prompts already starting
+with `{` pass straight through untouched):
+
+- **Required files** under `<model_root>/magic_prompt_lora/` (from
+  `ideogram-ai/Ideogram-4.6-dev`): `adapter_config.json`,
+  `adapter_model.safetensors` (`1.68 GB`, FP32, `r=128`, `alpha=32`,
+  `504` `language_model.*` + `232` `visual.*` tensors),
+  `lm_head.safetensors` (`1.24 GB`, BF16 `[151936, 4096]`),
+  `system_prompts.json`, and `generation_config.json`.
+- **Text-to-image:** Merges the 252 `language_model.*` LoRA pairs (handling
+  both row-major and `PackDense16` layout) via an RAII D2D backup/restore guard
+  (`MagicPromptLoraGuard`), runs the official two-pass expansion
+  (`text_to_image_brief` → `text_to_image_caption`) with KV-cached decoding,
+  and restores the original BF16 weights bit-identically before conditioning
+  the DiT.
+- **Edits (with reference images):** Loads the 351 BF16 `visual.*` tensors
+  directly from `text_encoder/model.safetensors` (leaving `loader/weights.cpp`
+  untouched), merges the 116 `visual.*` LoRA pairs, runs the Qwen3-VL-8B
+  Vision Tower (27 blocks, 2D RoPE `head_dim=72`, `deepstack_merger_list.{0,1,2}`
+  added to text decoder layers `{0, 1, 2}`), and expands the edit request via
+  the official `image_to_image` system prompt.
+- **Compatibility note:** Tested on `gufo-runtime:0.45.0` (Extension API
+  `0.3.138`) on AMD Strix Halo (`gfx1151`), zero errors/warnings across 42/42
+  build targets. `extension.json` relaxes `api_version` to `>= 0.3.122`.
+  Verified end-to-end:
+  - T2I (`512x512`, 4 steps, `"A red fox sitting in fresh snow at sunrise"`):
+    expanded to `2846 chars / 609 tokens`, `total_ms=96.0 s` (`prompt_ms=88.1 s`,
+    `denoise_ms=7.4 s`, `vae_ms=0.41 s`).
+  - Edit (`512x512`, 4 steps, 1 ref, `"Replace the fresh snow with autumn leaves"`):
+    expanded to `1356 chars / 284 tokens`, `total_ms=37.6 s` (`prompt_ms=30.2 s`,
+    `denoise_ms=7.2 s`, `vae_ms=0.15 s`).
+  - Edit (`1408x1408`, 12 steps, 2 refs face-swap): expanded to
+    `1148 chars / 247 tokens`, `total_ms=128.4 s` (`prompt_ms=29.1 s`,
+    `denoise_ms=96.9 s`, `vae_ms=2.3 s`).
 
 ## Request settings
 
