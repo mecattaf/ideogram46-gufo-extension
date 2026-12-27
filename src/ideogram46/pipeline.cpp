@@ -137,8 +137,8 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
   const int n_img = layout.image_tokens();
   const int n_ref = layout.reference_tokens();
   const auto schedule = Schedule(request.width, request.height, steps);
-  const auto positions = PositionIds(layout);
-  const auto rope = DitRopeTables(positions);
+  auto positions = PositionIds(layout);
+  auto rope = DitRopeTables(positions);
   const auto noise_count = static_cast<std::size_t>(n_img) * DitConfig::kInChannels;
   const auto noise = extras.noise_file ? ReadNoiseFile(*extras.noise_file, noise_count)
                                        : TorchRandn(noise_count, request.seed);
@@ -224,6 +224,8 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
         if (!expanded.empty() && expanded != request.prompt) {
           active_ids = TokenizePrompt(impl_->tokenizer, expanded, has_references);
           layout.text_tokens = static_cast<int>(active_ids.size());
+          positions = PositionIds(layout);
+          rope = DitRopeTables(positions);
           std::cerr << "[ideogram46] magic_prompt expanded chars=" << expanded.size()
                     << " tokens=" << active_ids.size() << "\n";
         }

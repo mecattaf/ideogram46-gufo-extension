@@ -64,7 +64,7 @@ struct MagicPromptAssets {
 
 // HIP kernels (magic_prompt_ops.hip).
 void MergeLoraBf16(std::uint16_t* weight_bf16, const float* a_f32, const float* b_f32, int out_dim,
-                   int in_dim, int rank, float scale, hipStream_t stream);
+                   int in_dim, int rank, float scale, bool packed, hipStream_t stream);
 void ComputeLastTokenLogits(Runtime& rt, const Matrix& last_hidden_bf16, const Matrix& lm_head_bf16,
                             std::vector<float>& logits_host);
 

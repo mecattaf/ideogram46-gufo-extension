@@ -324,7 +324,7 @@ MagicPromptLoraGuard::MagicPromptLoraGuard(Runtime& rt, const MagicPromptAssets&
   try {
     for (const auto& pair : assets.lm_pairs) {
       Matrix w = rt_.Weight(pair.base_weight_name);
-      if (w.fp32 || w.packed || w.rows != pair.out_dim || w.cols != pair.in_dim)
+      if (w.fp32 || w.rows != pair.out_dim || w.cols != pair.in_dim)
         throw std::runtime_error("LoRA shape/layout mismatch for " + pair.base_weight_name);
 
       Backup bk;
@@ -347,7 +347,7 @@ MagicPromptLoraGuard::MagicPromptLoraGuard(Runtime& rt, const MagicPromptAssets&
       MergeLoraBf16(reinterpret_cast<std::uint16_t*>(w.data),
                     reinterpret_cast<const float*>(a_dev.data),
                     reinterpret_cast<const float*>(b_dev.data), pair.out_dim, pair.in_dim,
-                    pair.rank, assets.scale, rt_.stream());
+                    pair.rank, assets.scale, w.packed, rt_.stream());
       rt_.Synchronize();
     }
   } catch (...) {

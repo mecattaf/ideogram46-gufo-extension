@@ -17,7 +17,7 @@ namespace {
 __global__ void MergeLoraBf16Kernel(std::uint16_t* __restrict__ w_raw,
                                      const float* __restrict__ a,
                                      const float* __restrict__ b,
-                                     int out_dim, int in_dim, int rank, float scale) {
+                                     int out_dim, int in_dim, int rank, float scale, int packed) {
   const int col = blockIdx.x * blockDim.x + threadIdx.x;
   const int row = blockIdx.y * blockDim.y + threadIdx.y;
   if (row >= out_dim || col >= in_dim)
@@ -42,7 +42,11 @@ __global__ void MergeLoraBf16Kernel(std::uint16_t* __restrict__ w_raw,
   }
 
   auto* w = reinterpret_cast<__hip_bfloat16*>(w_raw);
-  const std::size_t idx = static_cast<std::size_t>(row) * in_dim + col;
+  // PackDense layout: [col / 16][row][col % 16] vs row-major [row][col].
+  const std::size_t idx =
+      packed ? (static_cast<std::size_t>(col / 16) * out_dim * 16 +
+                static_cast<std::size_t>(row) * 16 + (col % 16))
+             : (static_cast<std::size_t>(row) * in_dim + col);
   const float base = __bfloat162float(w[idx]);
   w[idx] = __float2bfloat16(base + scale * acc);
 }
@@ -50,11 +54,11 @@ __global__ void MergeLoraBf16Kernel(std::uint16_t* __restrict__ w_raw,
 }  // namespace
 
 void MergeLoraBf16(std::uint16_t* weight_bf16, const float* a_f32, const float* b_f32, int out_dim,
-                   int in_dim, int rank, float scale, hipStream_t stream) {
+                   int in_dim, int rank, float scale, bool packed, hipStream_t stream) {
   const dim3 block(16, 16);
   const dim3 grid((in_dim + 15) / 16, (out_dim + 15) / 16);
   hipLaunchKernelGGL(MergeLoraBf16Kernel, grid, block, 0, stream, weight_bf16, a_f32, b_f32,
-                     out_dim, in_dim, rank, scale);
+                     out_dim, in_dim, rank, scale, packed ? 1 : 0);
   Check(hipGetLastError());
 }
 
