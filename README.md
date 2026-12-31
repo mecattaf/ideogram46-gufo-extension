@@ -1,6 +1,6 @@
 # ideogram46: Ideogram 4.6 dev for Gufo
 
-> **Status: 0.1.1, text-to-image and edits.** Serves
+> **Status: 0.1.2, text-to-image and edits.** Serves
 > [`ideogram-ai/Ideogram-4.6-dev`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev)
 > (official BF16 safetensors, revision `3293483fef40536b15b2edbb9696ecb870432493`)
 > through `gufo serve image` on AMD Strix Halo (gfx1151) with HIP. Built and
@@ -21,18 +21,20 @@
   the Euler sampler with the model's 12-step schedule, and the VAE decoder
   (and encoder, for references).
   No Python, no conversion: the published safetensors are read as they are.
-- Not in 0.1.1: negative prompts and guidance (the model is
+- Not in 0.1.2: negative prompts and guidance (the model is
   guidance-distilled), LoRA adapters, image-to-image with a start image and
   strength, masks, transparent backgrounds and the magic-prompt LoRA.
   Requests that ask for them get HTTP 400.
 
 ## Requirements
 
-- Gufo 0.44.0, extension API 0.3.122. The manifest accepts
-  `>= 0.3.122, < 0.3.123` because the extension uses two experimental SDK
-  headers (`experimental/weight_upload.hpp` for staged weight upload and
-  `experimental/state_memory.hpp` for the free-memory query); a new release
-  follows each Gufo API change.
+- Gufo 0.44.0 (extension API 0.3.122) or any later 0.3 revision. After a Gufo
+  upgrade, `gufo extension update` rebuilds the same release. 0.1.2 also
+  compiles and loads on Gufo 0.46.0 (API 0.3.154); the measurements are from
+  0.44.0. It uses two experimental SDK headers, which Gufo may change without
+  notice (`experimental/weight_upload.hpp` for staged weight upload and
+  `experimental/state_memory.hpp` for the free-memory query); a release
+  follows only if such a change breaks the build.
 - Linux on AMD gfx1151 (Radeon 8060S, Strix Halo) with ROCm HIP. The kernels
   also compile for gfx1150, which has not been run.
 - GPU-visible memory: about 37 GiB for requests up to 1664x928 and 43 GiB at
@@ -42,7 +44,7 @@
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.1.1
+gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.1.2
 gufo diagnose --section extensions   # provider ideogram46: available
 ```
 
