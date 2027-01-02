@@ -11,11 +11,14 @@
 #include <vector>
 
 #include "ideogram46/config.hpp"
+#include "ideogram46/loader/magic_prompt_files.hpp"
 #include "ideogram46/loader/weights.hpp"
 #include "tests/harness/check.hpp"
 
 namespace {
 using namespace gufo::models::ideogram46;
+namespace safetensors = gufo::safetensors;
+using ideogram46_test::Context;
 namespace fs = std::filesystem;
 
 struct Tensor {
@@ -227,4 +230,128 @@ IDEOGRAM46_CASE(loader, rejects_missing_tensor) {
   WriteSafetensors(s.root / "vae" / "diffusion_pytorch_model.safetensors",
                    {{"bn.running_mean", "F32", {128}}, {"bn.running_var", "F32", {128}}});
   ExpectRefused(s.root, "missing tensor vae.decoder.conv_out.weight");
+}
+
+// ---- magic prompt files
+
+namespace {
+
+safetensors::Header HeaderOf(const std::vector<ExpectedTensor>& tensors) {
+  safetensors::Header header;
+  std::uint64_t offset = 0;
+  for (const auto& t : tensors) {
+    std::uint64_t bytes = safetensors::Bits(t.dtype) / 8;
+    for (const auto d : t.shape)
+      bytes *= d;
+    safetensors::Tensor tensor;
+    tensor.name = t.name;
+    tensor.dtype = t.dtype;
+    tensor.shape = t.shape;
+    tensor.begin = offset;
+    tensor.end = offset += bytes;
+    header.tensors.push_back(std::move(tensor));
+  }
+  return header;
+}
+
+// What the constructor says about a directory with these three files.
+std::string MagicError(const std::string& adapter, const std::string& generation,
+                       const std::string& prompts) {
+  Synthetic s;
+  const auto dir = s.root / "magic_prompt_lora";
+  WriteText(dir / "adapter_config.json", adapter);
+  WriteText(dir / "generation_config.json", generation);
+  WriteText(dir / "system_prompts.json", prompts);
+  try {
+    const MagicPromptFiles files(s.root);
+  } catch (const std::runtime_error& error) {
+    return error.what();
+  }
+  return {};
+}
+
+void ExpectSays(const std::string& message, const std::string& part) {
+  if (message.find(part) == std::string::npos)
+    ideogram46_test::Fail(__FILE__, __LINE__, "\"" + message + "\" does not say \"" + part + "\"");
+}
+
+constexpr const char* kAdapter = R"({"peft_type": "LORA", "r": 128, "lora_alpha": 32})";
+constexpr const char* kGeneration = R"({"do_sample": true, "temperature": 0.7, "top_k": 20,
+  "top_p": 0.8, "eos_token_id": [151645, 151643]})";
+constexpr const char* kPrompts = R"({"text_to_image_brief": {"text": "a"},
+  "text_to_image_caption": {"text": "b"}, "image_to_image": {"text": "c"}})";
+
+}  // namespace
+
+IDEOGRAM46_CASE(loader, magic_tensors) {
+  const auto adapter = AdapterTensors(128);
+  CHECK_EQ(adapter.size(), 736U);
+  const auto visual = VisualTensors();
+  CHECK_EQ(visual.size(), 351U);
+  CheckTensors(HeaderOf(adapter), adapter, "", "adapter");
+  // Tensors outside the prefix belong to someone else.
+  auto both = visual;
+  both.push_back({"language_model.norm.weight", {4096}});
+  CheckTensors(HeaderOf(both), visual, "visual.", "model");
+
+  auto header = HeaderOf(adapter);
+  header.tensors.pop_back();
+  CHECK_THROWS(CheckTensors(header, adapter, "", "adapter"));
+  header = HeaderOf(adapter);
+  header.tensors[5].name += "x";
+  CHECK_THROWS(CheckTensors(header, adapter, "", "adapter"));
+  header = HeaderOf(adapter);
+  header.tensors.push_back(header.tensors[0]);
+  CHECK_THROWS(CheckTensors(header, adapter, "", "adapter"));
+  header = HeaderOf(adapter);
+  std::swap(header.tensors[0].shape[0], header.tensors[0].shape[1]);
+  CHECK_THROWS(CheckTensors(header, adapter, "", "adapter"));
+  header = HeaderOf(adapter);
+  header.tensors[0].dtype = safetensors::Dtype::kBF16;
+  CHECK_THROWS(CheckTensors(header, adapter, "", "adapter"));
+  // The right tensors for another rank.
+  CHECK_THROWS(CheckTensors(HeaderOf(AdapterTensors(64)), adapter, "", "adapter"));
+}
+
+IDEOGRAM46_CASE(loader, magic_rejects_configs) {
+  {
+    Synthetic s;
+    try {
+      const MagicPromptFiles files(s.root);
+      ideogram46_test::Fail(__FILE__, __LINE__, "accepted a model without magic_prompt_lora");
+    } catch (const std::runtime_error& error) {
+      ExpectSays(error.what(), "--component magic-prompt");
+    }
+  }
+  // All three files are good, so the missing adapter weights are the error.
+  ExpectSays(MagicError(kAdapter, kGeneration, kPrompts), "adapter_model.safetensors");
+  ExpectSays(MagicError(R"({"peft_type": "LORA", "r": 0, "lora_alpha": 32})", kGeneration, kPrompts),
+             "invalid r");
+  ExpectSays(MagicError(R"({"peft_type": "LORA", "r": 128, "lora_alpha": 32, "use_dora": true})",
+                        kGeneration, kPrompts),
+             "use_dora");
+  ExpectSays(MagicError(R"({"peft_type": "LORA", "r": 128, "lora_alpha": 32,
+                         "rank_pattern": {"q_proj": 8}})", kGeneration, kPrompts),
+             "rank_pattern");
+  ExpectSays(MagicError(kAdapter, R"({"do_sample": false, "eos_token_id": [151936]})", kPrompts),
+             "eos_token_id");
+  ExpectSays(MagicError(kAdapter, R"({"do_sample": false})", kPrompts), "eos_token_id");
+  ExpectSays(MagicError(kAdapter, R"({"do_sample": true, "temperature": 0.7, "top_k": 20,
+                         "top_p": 0, "eos_token_id": 151645})", kPrompts),
+             "sampling");
+  ExpectSays(MagicError(kAdapter, kGeneration, R"({"text_to_image_brief": {"text": "a"}})"),
+             "text_to_image_caption");
+}
+
+IDEOGRAM46_CASE(loader, magic_real_files) {
+  const fs::path model = Context::ModelOrSkip();
+  if (!fs::exists(model / "magic_prompt_lora"))
+    ideogram46_test::Skip("the model has no magic_prompt_lora/");
+  const MagicPromptFiles files(model);
+  CHECK_EQ(files.lora_scale(), 0.25F);
+  CHECK_EQ(files.sampling().eos.size(), 2U);
+  CHECK_EQ(files.Get("lm_head.weight").shape[0], 151936);
+  CHECK(files.Get("language_model.layers.35.mlp.down_proj.lora_B.weight").data != nullptr);
+  CHECK(files.Get("visual.blocks.26.attn.qkv.weight").bf16());
+  CHECK(files.Bytes("visual.") > 1000000000U);
 }

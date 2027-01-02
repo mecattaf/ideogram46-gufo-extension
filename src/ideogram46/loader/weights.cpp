@@ -311,8 +311,8 @@ void Weights::Load(const std::filesystem::path& path, const std::string& prefix,
   const auto file_index = static_cast<std::uint32_t>(files_.size());
   for (const auto& entry : header.tensors) {
     const std::string& name = entry.name;
-    // Text encoder: only the language model; the vision tower serves the
-    // magic prompt, which this extension does not run.
+    // Text encoder: only the language model. The vision tower serves the
+    // optional magic prompt, which loads it itself (magic_prompt_files.hpp).
     if (text_encoder && !name.starts_with("language_model."))
       continue;
     if (name == "bn.num_batches_tracked")
