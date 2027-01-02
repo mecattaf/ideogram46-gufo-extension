@@ -73,21 +73,13 @@ __global__ void GeluTanhKernel(std::uint16_t* __restrict__ x, std::size_t n) {
   x[i] = ToB(0.5F * v * (1.0F + tanhf(c)));
 }
 
-__global__ void AddBiasKernel(std::uint16_t* __restrict__ x, const std::uint16_t* __restrict__ b,
-                              int rows, int cols) {
-  const std::size_t idx = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-  const std::size_t total = static_cast<std::size_t>(rows) * cols;
-  if (idx >= total)
-    return;
-  x[idx] = ToB(ToF(x[idx]) + ToF(b[idx % static_cast<std::size_t>(cols)]));
-}
-
-__global__ void AddInplaceKernel(std::uint16_t* __restrict__ x, const std::uint16_t* __restrict__ y,
-                                 std::size_t n) {
+// torch.nn.GELU(): the exact form, used by the mergers.
+__global__ void GeluErfKernel(std::uint16_t* __restrict__ x, std::size_t n) {
   const std::size_t i = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
   if (i >= n)
     return;
-  x[i] = ToB(ToF(x[i]) + ToF(y[i]));
+  const float v = ToF(x[i]);
+  x[i] = ToB(0.5F * v * (1.0F + erff(v * 0.7071067811865476F)));
 }
 
 // qkv: [seq, 3 * dim] BF16 -> q_hm, k_hm, v_hm: [heads, seq, head_dim] BF16
@@ -189,16 +181,6 @@ __global__ void HeadMajorToTokenMajorKernel(const std::uint16_t* __restrict__ hm
       hm[(static_cast<std::size_t>(h) * seq_len + t) * head_dim + d];
 }
 
-__global__ void Merge2x2Kernel(const std::uint16_t* __restrict__ src,
-                               std::uint16_t* __restrict__ dst,
-                               int num_merged, int dim) {
-  const std::size_t idx = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
-  const std::size_t total = static_cast<std::size_t>(num_merged) * 4 * dim;
-  if (idx >= total)
-    return;
-  dst[idx] = src[idx];
-}
-
 }  // namespace
 
 void VisionLayerNorm(Runtime& rt, const Matrix& x, const Matrix& weight, const Matrix& bias,
@@ -218,19 +200,10 @@ void VisionGeluTanhInplace(Runtime& rt, Matrix& x) {
   Check(hipGetLastError());
 }
 
-void VisionAddBiasInplace(Runtime& rt, Matrix& x, const Matrix& bias) {
+void VisionGeluErfInplace(Runtime& rt, Matrix& x) {
   const std::size_t n = x.size();
-  hipLaunchKernelGGL(AddBiasKernel, dim3((n + 255) / 256), dim3(256), 0, rt.stream(),
-                     reinterpret_cast<std::uint16_t*>(x.data),
-                     reinterpret_cast<const std::uint16_t*>(bias.data), x.rows, x.cols);
-  Check(hipGetLastError());
-}
-
-void VisionAddPosEmbedInplace(Runtime& rt, Matrix& x, const Matrix& pos_embed) {
-  const std::size_t n = x.size();
-  hipLaunchKernelGGL(AddInplaceKernel, dim3((n + 255) / 256), dim3(256), 0, rt.stream(),
-                     reinterpret_cast<std::uint16_t*>(x.data),
-                     reinterpret_cast<const std::uint16_t*>(pos_embed.data), n);
+  hipLaunchKernelGGL(GeluErfKernel, dim3((n + 255) / 256), dim3(256), 0, rt.stream(),
+                     reinterpret_cast<std::uint16_t*>(x.data), n);
   Check(hipGetLastError());
 }
 
@@ -287,15 +260,6 @@ void VisionAttention(Runtime& rt, const Matrix& q_hm, const Matrix& k_hm, const 
   hipLaunchKernelGGL(HeadMajorToTokenMajorKernel, dim3(seq_len, heads), dim3(head_dim), 0,
                      rt.stream(), reinterpret_cast<const std::uint16_t*>(out_hm.data),
                      reinterpret_cast<std::uint16_t*>(out.data), seq_len, heads, head_dim);
-  Check(hipGetLastError());
-}
-
-void VisionMerge2x2(Runtime& rt, const Matrix& src, Matrix& dst, int num_patches, int dim) {
-  const int num_merged = num_patches / 4;
-  const std::size_t total = static_cast<std::size_t>(num_merged) * 4 * dim;
-  hipLaunchKernelGGL(Merge2x2Kernel, dim3((total + 255) / 256), dim3(256), 0, rt.stream(),
-                     reinterpret_cast<const std::uint16_t*>(src.data),
-                     reinterpret_cast<std::uint16_t*>(dst.data), num_merged, dim);
   Check(hipGetLastError());
 }
 

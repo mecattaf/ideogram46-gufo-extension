@@ -1,93 +1,83 @@
-// Device kernels for MagicPrompt LoRA merge and last-token LM head logits.
-#include <hip/hip_bf16.h>
+// Device kernels of the magic prompt: the LoRA's output delta, the MLP's gated
+// product and the last token's logits. Rounding follows HookedLora._hook of
+// ideogram-oss/ideogram4.6@8d4685de (the delta in FP32, one rounding back to
+// BF16) and Qwen3VLTextMLP (BF16 after the activation and after the product).
 #include <hip/hip_runtime.h>
 #include <hipblas/hipblas.h>
 
-#include <cstdint>
 #include <stdexcept>
 #include <vector>
 
+#include "ideogram46/hip/common/bf16.hpp"
 #include "ideogram46/hip/encoder/magic_prompt_lora.hpp"
 
 namespace gufo::models::ideogram46::hip {
 namespace {
 
-// Computes W[row, col] = bf16(float(W[row, col]) + scale * sum_k B[row, k] * A[k, col]).
-// W: [out_dim, in_dim] BF16, A: [rank, in_dim] F32, B: [out_dim, rank] F32.
-__global__ void MergeLoraBf16Kernel(std::uint16_t* __restrict__ w_raw,
-                                     const float* __restrict__ a,
-                                     const float* __restrict__ b,
-                                     int out_dim, int in_dim, int rank, float scale, int packed) {
-  const int col = blockIdx.x * blockDim.x + threadIdx.x;
-  const int row = blockIdx.y * blockDim.y + threadIdx.y;
-  if (row >= out_dim || col >= in_dim)
-    return;
+__global__ void AddScaledKernel(hip_bfloat16* __restrict__ out, const float* __restrict__ delta,
+                                float scale, std::size_t n) {
+  const std::size_t i = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < n)
+    out[i] = Bf16(float(out[i]) + delta[i] * scale);
+}
 
-  __shared__ float b_tile[16][16];
-  __shared__ float a_tile[16][16];
+__global__ void GatedProductKernel(const hip_bfloat16* __restrict__ gate,
+                                   const hip_bfloat16* __restrict__ up,
+                                   hip_bfloat16* __restrict__ out, std::size_t n) {
+  const std::size_t i = static_cast<std::size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+  if (i < n)
+    out[i] = Bf16(float(SiluBf16(gate[i])) * float(up[i]));
+}
 
-  float acc = 0.0F;
-  const int ty = threadIdx.y;
-  const int tx = threadIdx.x;
-  for (int k0 = 0; k0 < rank; k0 += 16) {
-    const int bk = k0 + tx;
-    b_tile[ty][tx] = (row < out_dim && bk < rank) ? b[static_cast<std::size_t>(row) * rank + bk] : 0.0F;
-    const int ak = k0 + ty;
-    a_tile[ty][tx] = (ak < rank && col < in_dim) ? a[static_cast<std::size_t>(ak) * in_dim + col] : 0.0F;
-    __syncthreads();
-    #pragma unroll
-    for (int k = 0; k < 16; ++k)
-      acc = fmaf(b_tile[ty][k], a_tile[k][tx], acc);
-    __syncthreads();
-  }
+dim3 Blocks(std::size_t n) { return dim3(static_cast<std::uint32_t>((n + 255) / 256)); }
 
-  auto* w = reinterpret_cast<__hip_bfloat16*>(w_raw);
-  // PackDense layout: [col / 16][row][col % 16] vs row-major [row][col].
-  const std::size_t idx =
-      packed ? (static_cast<std::size_t>(col / 16) * out_dim * 16 +
-                static_cast<std::size_t>(row) * 16 + (col % 16))
-             : (static_cast<std::size_t>(row) * in_dim + col);
-  const float base = __bfloat162float(w[idx]);
-  w[idx] = __float2bfloat16(base + scale * acc);
+// y = x w^T in FP32, all row-major.
+Matrix Gemm32(Runtime& rt, const Matrix& x, const Matrix& w) {
+  if (!x.fp32 || !w.fp32 || x.cols != w.cols)
+    throw std::logic_error("ideogram46 magic prompt: LoRA shape mismatch");
+  Matrix y = rt.NewF32(x.rows, w.rows);
+  const float alpha = 1.0F, beta = 0.0F;
+  BlasCheck(hipblasSgemm(rt.blas(), HIPBLAS_OP_T, HIPBLAS_OP_N, w.rows, x.rows, x.cols, &alpha,
+                         static_cast<const float*>(w.data), w.cols,
+                         static_cast<const float*>(x.data), x.cols, &beta,
+                         static_cast<float*>(y.data), y.cols));
+  return y;
 }
 
 }  // namespace
 
-void MergeLoraBf16(std::uint16_t* weight_bf16, const float* a_f32, const float* b_f32, int out_dim,
-                   int in_dim, int rank, float scale, bool packed, hipStream_t stream) {
-  const dim3 block(16, 16);
-  const dim3 grid((in_dim + 15) / 16, (out_dim + 15) / 16);
-  hipLaunchKernelGGL(MergeLoraBf16Kernel, grid, block, 0, stream, weight_bf16, a_f32, b_f32,
-                     out_dim, in_dim, rank, scale, packed ? 1 : 0);
+void AddLora(Runtime& rt, const Matrix& x_f32, const LoraPair& lora, float scale, Matrix& out) {
+  const Matrix delta = Gemm32(rt, Gemm32(rt, x_f32, lora.a), lora.b);
+  if (out.fp32 || out.rows != delta.rows || out.cols != delta.cols)
+    throw std::logic_error("ideogram46 magic prompt: LoRA output shape mismatch");
+  hipLaunchKernelGGL(AddScaledKernel, Blocks(out.size()), dim3(256), 0, rt.stream(),
+                     static_cast<hip_bfloat16*>(out.data), static_cast<const float*>(delta.data),
+                     scale, out.size());
   Check(hipGetLastError());
 }
 
-void ComputeLastTokenLogits(Runtime& rt, const Matrix& last_hidden_bf16, const Matrix& lm_head_bf16,
-                            std::vector<float>& logits_host) {
-  // last_hidden_bf16: [1, kHidden] BF16
-  // lm_head_bf16:     [kVocab, kHidden] BF16
-  // out:              [1, kVocab] FP32
-  if (last_hidden_bf16.rows != 1 || last_hidden_bf16.cols != lm_head_bf16.cols)
-    throw std::invalid_argument("ComputeLastTokenLogits shape mismatch");
-  const int vocab = lm_head_bf16.rows;
-  const int hidden = lm_head_bf16.cols;
-  Matrix out_f32 = rt.NewF32(1, vocab);
+Matrix GatedProduct(Runtime& rt, const Matrix& gate, const Matrix& up) {
+  if (gate.fp32 || up.fp32 || gate.rows != up.rows || gate.cols != up.cols)
+    throw std::logic_error("ideogram46 magic prompt: gate and up differ in shape");
+  Matrix out = rt.New(gate.rows, gate.cols);
+  hipLaunchKernelGGL(GatedProductKernel, Blocks(out.size()), dim3(256), 0, rt.stream(),
+                     static_cast<const hip_bfloat16*>(gate.data),
+                     static_cast<const hip_bfloat16*>(up.data),
+                     static_cast<hip_bfloat16*>(out.data), out.size());
+  Check(hipGetLastError());
+  return out;
+}
 
-  const float alpha = 1.0F;
-  const float beta = 0.0F;
-  // Row-major out[1, vocab] = x[1, hidden] * W[vocab, hidden]^T
-  // In col-major: out[vocab, 1] = W^T_cm[vocab, hidden] * x_cm[hidden, 1]
-  // Since W row-major [vocab, hidden] is col-major [hidden, vocab], op(W)=T.
-  BlasCheck(hipblasGemmEx(
-      rt.blas(), HIPBLAS_OP_T, HIPBLAS_OP_N, vocab, 1, hidden, &alpha, lm_head_bf16.data,
-      HIP_R_16BF, hidden, last_hidden_bf16.data, HIP_R_16BF, hidden, &beta, out_f32.data,
-      HIP_R_32F, vocab, HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT));
-
-  logits_host.resize(static_cast<std::size_t>(vocab));
-  Check(hipMemcpyAsync(logits_host.data(), out_f32.data,
-                       static_cast<std::size_t>(vocab) * sizeof(float), hipMemcpyDeviceToHost,
-                       rt.stream()));
-  rt.Synchronize();
+std::vector<float> Logits(Runtime& rt, const Matrix& hidden, const Matrix& lm_head) {
+  if (hidden.rows != 1 || hidden.cols != lm_head.cols)
+    throw std::logic_error("ideogram46 magic prompt: logits shape mismatch");
+  Matrix out = rt.NewF32(1, lm_head.rows);
+  const float alpha = 1.0F, beta = 0.0F;
+  BlasCheck(hipblasGemmEx(rt.blas(), HIPBLAS_OP_T, HIPBLAS_OP_N, lm_head.rows, 1, hidden.cols,
+                          &alpha, lm_head.data, HIP_R_16BF, lm_head.cols, hidden.data, HIP_R_16BF,
+                          hidden.cols, &beta, out.data, HIP_R_32F, lm_head.rows,
+                          HIPBLAS_COMPUTE_32F, HIPBLAS_GEMM_DEFAULT));
+  return rt.Download(out);
 }
 
 }  // namespace gufo::models::ideogram46::hip

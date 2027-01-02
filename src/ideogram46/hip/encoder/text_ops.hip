@@ -122,7 +122,14 @@ Matrix RmsNorm(Runtime& rt, const Matrix& x, const Matrix& w, float eps) {
   return out;
 }
 
-std::vector<float> RopeTableHost(int rows, double theta, bool sine) {
+static std::vector<Position3> TextOnly(int rows) {
+  std::vector<Position3> positions(static_cast<std::size_t>(rows));
+  for (std::int32_t p = 0; p < rows; ++p)
+    positions[static_cast<std::size_t>(p)] = {p, p, p};
+  return positions;
+}
+
+std::vector<float> RopeTableHost(std::span<const Position3> positions, double theta, bool sine) {
   // transformers: inv_freq = 1.0 / (base ** (arange(0, 128, 2).float() / 128))
   // in float32; freqs = inv_freq.float() @ position_ids.float(); cos/sin in
   // float32, then .to(bfloat16).
@@ -132,10 +139,11 @@ std::vector<float> RopeTableHost(int rows, double theta, bool sine) {
     const float exponent = static_cast<float>(2 * i) / 128.0F;
     inv_freq[i] = 1.0F / std::pow(base, exponent);
   }
-  std::vector<float> out(static_cast<std::size_t>(rows) * 64);
-  for (int p = 0; p < rows; ++p)
+  std::vector<float> out(positions.size() * 64);
+  for (std::size_t p = 0; p < positions.size(); ++p)
     for (int i = 0; i < 64; ++i) {
-      const float angle = inv_freq[i] * static_cast<float>(p);
+      const auto axis = static_cast<std::size_t>(i < 60 ? i % 3 : 0);
+      const float angle = inv_freq[i] * static_cast<float>(positions[p][axis]);
       const float value = static_cast<float>(sine ? std::sin(static_cast<double>(angle))
                                                   : std::cos(static_cast<double>(angle)));
       // Round to nearest even BF16 (finite values only here).
@@ -144,16 +152,25 @@ std::vector<float> RopeTableHost(int rows, double theta, bool sine) {
       bits = (bits + 0x7FFFU + ((bits >> 16) & 1U)) & 0xFFFF0000U;
       float rounded;
       std::memcpy(&rounded, &bits, sizeof rounded);
-      out[static_cast<std::size_t>(p) * 64 + i] = rounded;
+      out[p * 64 + static_cast<std::size_t>(i)] = rounded;
     }
   return out;
 }
 
+std::vector<float> RopeTableHost(int rows, double theta, bool sine) {
+  return RopeTableHost(TextOnly(rows), theta, sine);
+}
+
 RopeTables MakeRopeTables(Runtime& rt, int rows, double theta) {
+  return MakeRopeTables(rt, TextOnly(rows), theta);
+}
+
+RopeTables MakeRopeTables(Runtime& rt, std::span<const Position3> positions, double theta) {
   RopeTables t;
+  const int rows = static_cast<int>(positions.size());
   t.rows = rows;
-  const auto c = RopeTableHost(rows, theta, false);
-  const auto s = RopeTableHost(rows, theta, true);
+  const auto c = RopeTableHost(positions, theta, false);
+  const auto s = RopeTableHost(positions, theta, true);
   t.cos = rt.Upload(c, rows, 64);
   t.sin = rt.Upload(s, rows, 64);
   // Upload copies from pageable host memory asynchronously; c and s die here.

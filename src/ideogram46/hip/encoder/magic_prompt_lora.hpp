@@ -1,129 +1,115 @@
-// Magic-prompt LoRA loader, bit-exact RAII merge/restore guard, and
-// KV-cached autoregressive text generator for ideogram46 (Stage 1: T2I).
+// The official magic prompt on the pipeline's own text encoder: rewrites a
+// plain prompt into the JSON caption the image model was trained on.
 //
-// Reads <model_dir>/magic_prompt_lora/:
-//   - adapter_config.json        (r=128, lora_alpha=32, scale=0.25)
-//   - adapter_model.safetensors  (504 F32 language_model.* A/B tensors)
-//   - lm_head.safetensors        (lm_head.weight BF16 [151936, 4096])
-//   - generation_config.json     (temperature, top_k, top_p, eos_token_id)
+// The LoRA is added to each projection's output (B(A(x)) * scale, as PEFT and
+// the reference's HookedLora compute it) and never merged, so the text
+// encoder's weights stay as they are and need no backup.
 //
-// Stage 1 keeps text_encoder.hpp / runtime.hpp / config.hpp untouched and
-// handles text-only generation cleanly. Stage 2 will add the Qwen3-VL vision
-// tower + 232 visual.* LoRA tensors for edit requests.
+// Text-to-image takes two calls (brief, then caption), an edit one call that
+// also reads the reference images through the vision tower. Everything the
+// expansion needs loads on first use and stays resident.
 #pragma once
 
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <gufo/ext/image.hpp>
+#include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "ideogram46/config.hpp"
 #include "ideogram46/hip/common/runtime.hpp"
+#include "ideogram46/hip/encoder/text_ops.hpp"
+#include "ideogram46/host/magic_prompt.hpp"
+#include "ideogram46/host/tokenizer.hpp"
+#include "ideogram46/loader/magic_prompt_files.hpp"
 
 namespace gufo::models::ideogram46::hip {
 
-struct MagicPromptGenConfig {
-  int max_new_tokens{1024};
-  float temperature{0.7F};
-  int top_k{20};
-  float top_p{0.8F};
-  std::uint64_t seed{42};
-  std::vector<std::int32_t> eos_token_ids{151645, 151643};
+/// One adapted projection: A [rank, in] and B [out, rank], FP32.
+struct LoraPair {
+  Matrix a;
+  Matrix b;
 };
 
-struct LoraPairEntry {
-  std::string base_weight_name;  // e.g. text_encoder.language_model.layers.0.mlp.down_proj.weight
-  std::size_t a_offset{0};       // byte offset in adapter_model.safetensors data section
-  std::size_t b_offset{0};
-  int rank{0};
-  int in_dim{0};
-  int out_dim{0};
+/// A checkpoint tensor in device memory, row-major in its own dtype; the
+/// first dimension gives the rows (a vector is one row). The copy is
+/// asynchronous.
+Matrix UploadTensor(Runtime& rt, const Weight& weight);
+LoraPair UploadLora(Runtime& rt, const MagicPromptFiles& files, const std::string& layer);
+
+// Kernels (magic_prompt_ops.hip).
+/// out = bf16(out + scale * B(A(x))), x in FP32.
+void AddLora(Runtime& rt, const Matrix& x_f32, const LoraPair& lora, float scale, Matrix& out);
+/// bf16(bf16(silu(gate)) * up).
+Matrix GatedProduct(Runtime& rt, const Matrix& gate, const Matrix& up);
+/// FP32 logits of one hidden row.
+std::vector<float> Logits(Runtime& rt, const Matrix& hidden, const Matrix& lm_head);
+
+class VisionTower;
+struct VisionTokens;
+
+/// What one call generated. `complete` is false when it ran out of tokens.
+struct Generated {
+  TokenIds ids;
+  bool complete{false};
 };
 
-/// Parsed metadata for <model_dir>/magic_prompt_lora/ (no GPU allocations).
-struct MagicPromptAssets {
-  std::string dir;
-  std::string adapter_path;
-  std::string lm_head_path;
-  float scale{0.25F};
-  int rank{128};
-  std::vector<LoraPairEntry> lm_pairs;
-  std::size_t visual_pair_count{0};
-  std::size_t lm_head_offset{0};
-  int lm_head_rows{0};
-  int lm_head_cols{0};
-  std::string t2i_brief_system_prompt;
-  std::string t2i_caption_system_prompt;
-  std::string edit_system_prompt;
-  MagicPromptGenConfig gen_config;
+/// Receives a named intermediate (the parity driver; null otherwise).
+using MagicPromptProbe = std::function<void(std::string_view name, const Matrix& value)>;
 
-  /// Returns true if magic_prompt_lora/ exists and parses cleanly.
-  static bool Load(const std::string& magic_prompt_dir, MagicPromptAssets& out, std::string& error);
-};
-
-// HIP kernels (magic_prompt_ops.hip).
-void MergeLoraBf16(std::uint16_t* weight_bf16, const float* a_f32, const float* b_f32, int out_dim,
-                   int in_dim, int rank, float scale, bool packed, hipStream_t stream);
-void ComputeLastTokenLogits(Runtime& rt, const Matrix& last_hidden_bf16, const Matrix& lm_head_bf16,
-                            std::vector<float>& logits_host);
-
-/// RAII guard that merges language_model.* LoRA deltas into cached BF16 device
-/// weights and restores the exact original BF16 bytes on destruction.
-class MagicPromptLoraGuard {
-public:
-  MagicPromptLoraGuard(Runtime& rt, const MagicPromptAssets& assets);
-  ~MagicPromptLoraGuard();
-  MagicPromptLoraGuard(const MagicPromptLoraGuard&) = delete;
-  MagicPromptLoraGuard& operator=(const MagicPromptLoraGuard&) = delete;
-
-  int MergedCount() const { return static_cast<int>(backups_.size()); }
-
-private:
-  struct Backup {
-    void* device_ptr{nullptr};
-    std::size_t bytes{0};
-    void* backup_ptr{nullptr};
-  };
-  Runtime& rt_;
-  std::vector<Backup> backups_;
-};
-
-/// Autoregressive text generator using Qwen3-VL-8B language_model.* +
-/// MagicPrompt LoRA + lm_head.weight.
 class MagicPromptGenerator {
 public:
-  MagicPromptGenerator(Runtime& rt, const MagicPromptAssets& assets);
+  /// `files` and `tokenizer` must outlive the generator. No device work.
+  MagicPromptGenerator(Runtime& rt, const MagicPromptFiles& files, const Tokenizer& tokenizer);
+  ~MagicPromptGenerator();
 
-  /// Generates new token IDs (excluding prompt_ids and trailing EOS).
-  /// When ``image_embeds`` is non-empty, replaces ``<|image_pad|>`` (151655)
-  /// token embeddings during prefill and adds ``deepstack[0..2]`` at layers 0..2.
-  std::vector<std::int32_t> Generate(std::span<const std::int32_t> prompt_ids,
-                                     const MagicPromptGenConfig& cfg,
-                                     const ext::CancellationCheck& cancelled,
-                                     const Matrix* image_embeds = nullptr,
-                                     const Matrix* deepstack = nullptr);
+  /// The JSON caption for `prompt`. Throws std::invalid_argument for a prompt
+  /// that cannot be expanded, ext::ImageResourceError when the device lacks
+  /// memory, and std::runtime_error when the model's answer is unusable. The
+  /// text encoder must be loaded.
+  std::string Expand(const std::string& prompt, int width, int height,
+                     std::span<const ext::ImageBuffer> images, std::uint64_t seed,
+                     const ext::CancellationCheck& cancelled);
 
-  /// Two-pass official T2I prompt expansion (brief -> minified JSON caption).
-  std::string ExpandTextToImage(const std::string& short_prompt, int width, int height,
-                                std::uint64_t seed,
-                                const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
-                                const std::string& tokenizer_json_path,
-                                const ext::CancellationCheck& cancelled);
+  /// One call; `images` are the encoded references in prompt order.
+  Generated Generate(const TokenIds& ids, std::span<const VisionTokens> images,
+                     std::uint64_t seed, const ext::CancellationCheck& cancelled);
 
-  /// Single-pass official Edit prompt expansion using Qwen3-VL VisionTower.
-  std::string ExpandEdit(const std::string& edit_request,
-                         std::span<const ext::ImageBuffer> images,
-                         const std::string& text_encoder_safetensors_path,
-                         std::uint64_t seed,
-                         const std::function<std::vector<std::int32_t>(std::string_view)>& encode,
-                         const std::string& tokenizer_json_path,
-                         const ext::CancellationCheck& cancelled);
+  std::size_t ResidentBytes() const;
+
+  void SetGreedy() { sampling_.temperature = 0; }             // parity driver
+  void SetProbe(MagicPromptProbe probe) { probe_ = std::move(probe); }  // parity driver
 
 private:
+  struct Layer {
+    LoraPair q, k, v, o, gate, up, down;
+  };
+  struct Cache;
+
+  void Load(bool vision, int prompt_tokens);
+  Matrix Project(const Matrix& x, const Matrix& x_f32, const std::string& name,
+                 const LoraPair& lora);
+  Matrix Forward(Matrix h, Cache& cache, std::span<const VisionTokens> images,
+                 std::span<const int> image_rows, const ext::CancellationCheck& cancelled);
+  std::string Answer(const Generated& generated) const;
+
   Runtime& rt_;
-  const MagicPromptAssets& assets_;
+  const MagicPromptFiles& files_;
+  const Tokenizer& tokenizer_;
+  SamplingConfig sampling_;
+  MagicPromptProbe probe_;
+  std::vector<Layer> layers_;
   Matrix lm_head_;
+  std::unique_ptr<VisionTower> vision_;
 };
+
+/// One draw: temperature, then the top_k largest, then the smallest set whose
+/// probability reaches top_p (transformers' order). Greedy at temperature 0.
+std::int32_t SampleToken(std::span<const float> logits, const SamplingConfig& config,
+                         double uniform);
 
 }  // namespace gufo::models::ideogram46::hip

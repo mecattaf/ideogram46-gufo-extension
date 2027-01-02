@@ -1,59 +1,60 @@
-// Qwen3-VL-8B Vision Tower (visual.*) for ideogram46 MagicPrompt Edit (Stage 2).
-//
-// Loads the 351 BF16 visual.* tensors directly from
-// <model_root>/text_encoder/model.safetensors (leaving loader/weights.cpp
-// untouched) and merges the 232 F32 visual.* LoRA tensors (116 pairs) from
-// <model_root>/magic_prompt_lora/adapter_model.safetensors on top.
+// Qwen3-VL-8B vision tower (visual.*) for the magic prompt of an edit: turns a
+// reference image into the embeddings and the three deepstack features that
+// the text encoder's first layers add. The LoRA is applied to each projection's
+// output, as in the text encoder (magic_prompt_lora.hpp).
 #pragma once
 
-#include <cstdint>
-#include <gufo/ext/image.hpp>
+#include <array>
 #include <map>
 #include <string>
-#include <vector>
 
 #include "ideogram46/hip/common/runtime.hpp"
+#include "ideogram46/hip/encoder/magic_prompt_lora.hpp"
+#include "ideogram46/host/resize.hpp"
+#include "ideogram46/host/types.hpp"
+#include "ideogram46/loader/magic_prompt_files.hpp"
 
 namespace gufo::models::ideogram46::hip {
 
+/// One image's tokens, row by row over the merged 2x2 patches.
 struct VisionTokens {
-  Matrix embeds;                // [num_tokens, 4096] BF16
-  Matrix deepstack[3];          // [num_tokens, 4096] BF16 (after visual blocks 8, 16, 24)
-  int merged_h{0};
-  int merged_w{0};
-  int num_tokens() const { return merged_h * merged_w; }
+  Matrix embeds;                    // [count, 4096] BF16
+  std::array<Matrix, 3> deepstack;  // [count, 4096] BF16, after blocks 8, 16 and 24
+  ReferenceGrid grid;
+  int count() const { return grid.tokens(); }
 };
 
 class VisionTower {
 public:
-  VisionTower(Runtime& rt, const std::string& text_encoder_safetensors_path,
-              const std::string& adapter_safetensors_path, float lora_scale);
-  ~VisionTower();
-  VisionTower(const VisionTower&) = delete;
-  VisionTower& operator=(const VisionTower&) = delete;
+  /// Uploads the tower and its LoRA. `files` must outlive the tower.
+  VisionTower(Runtime& rt, const MagicPromptFiles& files);
 
-  /// Encodes one RGB image (resized to multiples of 32, capped to max_pixels).
-  VisionTokens Encode(const ext::ImageBuffer& image, int max_pixels = 512 * 512);
+  /// One token per 32x32 pixels.
+  static ReferenceGrid Grid(const RgbImage& image);
+  /// `image` as magic_prompt::PrepareReference returns it.
+  VisionTokens Encode(const RgbImage& image);
 
 private:
-  Matrix& W(const std::string& name);
-  Matrix LinearBias(const Matrix& x, const std::string& prefix);
+  const Matrix& W(const std::string& name) const;
+  Matrix Linear(const Matrix& x, const std::string& prefix);
+  Matrix Norm(const Matrix& x, const std::string& prefix);
+  Matrix Merge(const Matrix& x, const std::string& prefix, bool norm_after_merge);
 
   Runtime& rt_;
+  const MagicPromptFiles& files_;
   std::map<std::string, Matrix> weights_;
+  std::map<std::string, LoraPair> lora_;
 };
 
 // HIP kernels (vision_ops.hip).
 void VisionLayerNorm(Runtime& rt, const Matrix& x, const Matrix& weight, const Matrix& bias,
                      Matrix& out, float eps);
-void VisionGeluTanhInplace(Runtime& rt, Matrix& x);
-void VisionAddBiasInplace(Runtime& rt, Matrix& x, const Matrix& bias);
-void VisionAddPosEmbedInplace(Runtime& rt, Matrix& x, const Matrix& pos_embed);
+void VisionGeluTanhInplace(Runtime& rt, Matrix& x);  // the blocks' MLP
+void VisionGeluErfInplace(Runtime& rt, Matrix& x);   // the mergers
 void VisionQkvSplitRope(Runtime& rt, const Matrix& qkv, const Matrix& cos_tab,
                         const Matrix& sin_tab, Matrix& q_hm, Matrix& k_hm, Matrix& v_hm,
                         int seq_len, int heads, int head_dim);
 void VisionAttention(Runtime& rt, const Matrix& q_hm, const Matrix& k_hm, const Matrix& v_hm,
                      Matrix& out, int seq_len, int heads, int head_dim);
-void VisionMerge2x2(Runtime& rt, const Matrix& src, Matrix& dst, int num_patches, int dim);
 
 }  // namespace gufo::models::ideogram46::hip
