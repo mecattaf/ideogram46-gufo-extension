@@ -1,10 +1,10 @@
 # ideogram46: Ideogram 4.6 dev for Gufo
 
-> **Status: 0.1.2, text-to-image and edits.** Serves
+> **Status: 0.2.0, text-to-image and edits, with an optional magic prompt.** Serves
 > [`ideogram-ai/Ideogram-4.6-dev`](https://huggingface.co/ideogram-ai/Ideogram-4.6-dev)
 > (official BF16 safetensors, revision `3293483fef40536b15b2edbb9696ecb870432493`)
 > through `gufo serve image` on AMD Strix Halo (gfx1151) with HIP. Built and
-> tested with Gufo 0.44.0 (`6162ae2b`), extension API 0.3.122. Every gate
+> tested with Gufo 0.46.0 (`bfb658d4`), extension API 0.3.154. Every gate
 > against the official pipeline, with its number, is in
 > [docs/QUALITY.md](docs/QUALITY.md).
 
@@ -46,7 +46,7 @@
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.1.2
+gufo extension install https://github.com/mecattaf/ideogram46-gufo-extension@v0.2.0
 gufo diagnose --section extensions   # provider ideogram46: available
 ```
 
@@ -252,16 +252,12 @@ settings):
 
 | Request | Total | Denoise |
 | --- | ---: | ---: |
-| Generation 512x512 | 8.47 s | 8.16 s |
-| Generation 1024x1024 | 35.99 s | 34.94 s |
-| Generation 1344x1344 | 72.50 s | 70.20 s |
-| Generation 1664x928 | 58.68 s | 56.88 s |
-| Generation 928x1664 | 66.21 s | 63.89 s |
-| Edit, one 1024x1024 reference, 1024x1024 output | 48.13 s | 46.45 s |
-
-Other jobs used the host's CPU during this run, and the 928x1664 row is
-about 8 s slower for it (0.1.0 measured 57.94 s with the same arithmetic);
-[docs/BENCHMARKS.md](docs/BENCHMARKS.md) has the per-request times.
+| Generation 512x512 | 8.30 s | 8.01 s |
+| Generation 1024x1024 | 35.43 s | 34.41 s |
+| Generation 1344x1344 | 70.16 s | 67.94 s |
+| Generation 1664x928 | 56.78 s | 55.03 s |
+| Generation 928x1664 | 56.90 s | 55.05 s |
+| Edit, one 1024x1024 reference, 1024x1024 output | 46.52 s | 44.90 s |
 
 ## Quality
 

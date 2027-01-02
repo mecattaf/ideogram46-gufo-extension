@@ -5,6 +5,27 @@ gate, with every number measured. Evidence labels: **written**, **compiled**,
 **cpu-tested**, **reference-captured**, **measured**. A skipped test is not a
 pass.
 
+## What 0.2.0 changes and what was run
+
+The optional magic prompt (`--ideogram46-magic-prompt`), its files in the
+model recipe, and the Gufo floor (0.46.0). The image path is unchanged. Run on
+Strix Halo with Gufo 0.46.0 (`bfb658d4`, API 0.3.154):
+
+- **CPU tests** (cpu-tested): `ctest -L cpu -R '^ideogram46\.'` with the real
+  weights, 48 pass and `host.rope_full` is skipped as before.
+- **GPU unit tests** (measured): `ctest -L gpu -R '^ideogram46\.'`, 42 of 42
+  pass and none is skipped.
+- **Images** (measured): without the option, six served images are
+  byte-identical to 0.1.2's, and the five benchmark samples to 0.1.1's. The
+  gates against a reference capture (G5 to G12) were therefore not run again.
+- **Magic prompt** (measured): see [Magic prompt](#magic-prompt).
+- **Unsuitable files** (measured): with the option, a model directory without
+  `magic_prompt_lora/` and one with a changed tensor shape in the adapter both
+  stop the server at the start with the extension's own error.
+- **Recipe** (measured): `gufo model install`, without and then with
+  `--component magic-prompt`, from a local server with the files of the lock;
+  every size and SHA-256 was accepted.
+
 ## What 0.1.2 changes
 
 Only `extension.json` (`version`, and `api_version` without its upper bound)
