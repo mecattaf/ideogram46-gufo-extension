@@ -8,10 +8,11 @@ measured. A skipped test is not a pass.
 
 - Gufo revision and extension API: `gufo --version` and
   `gufo diagnose --section extensions --json` (`extensionApiVersion`). The
-  manifest's `api_version` is `>= <API>, < <API + 1 patch>` because the code
-  includes the SDK's experimental headers (`experimental/weight_upload.hpp`,
-  `state_memory.hpp`), which carry no compatibility promise. A Gufo update
-  that changes the API needs a rebuild, the checks below and a new version.
+  manifest's `api_version` is a floor, `>= 0.3.122`, with no upper bound:
+  a Gufo update needs no new version of this extension. The code includes two
+  experimental SDK headers (`experimental/weight_upload.hpp`,
+  `state_memory.hpp`), which carry no compatibility promise, so a new version
+  is needed only when a Gufo change to them breaks the build.
 - Model revision: `3293483fef40536b15b2edbb9696ecb870432493` in
   `extension.json` (`models[].components[].source.revision`),
   `src/ideogram46/config.hpp` (`kRevision`) and `models.lock.json`. The loader

@@ -5,6 +5,13 @@ gate, with every number measured. Evidence labels: **written**, **compiled**,
 **cpu-tested**, **reference-captured**, **measured**. A skipped test is not a
 pass.
 
+## What 0.1.2 changes
+
+Only `extension.json` (`version`, and `api_version` without its upper bound)
+and Markdown. The code is 0.1.1's. 0.1.2 was compiled and loaded with Gufo
+0.46.0 (`bfb658d4`, extension API 0.3.154) in a Nix sandbox on Strix Halo. No
+gate, serving check or benchmark was run again on that Gufo.
+
 ## What 0.1.1 changes and what was run again
 
 Every gate number in the sections below was measured on 0.1.0's code. 0.1.1
