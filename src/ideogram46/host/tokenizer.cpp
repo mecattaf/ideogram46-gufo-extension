@@ -38,6 +38,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -75,6 +76,29 @@ const std::array<std::string, 256>& ByteToGpt2Utf8() {
     return t;
   }();
   return kTable;
+}
+
+// Bytes of a vocabulary entry: the inverse of ByteToGpt2Utf8 per character.
+std::string Gpt2Utf8ToBytes(std::string_view token) {
+  static const auto kInverse = [] {
+    std::unordered_map<std::string, char> t;
+    for (std::size_t b = 0; b < 256; ++b)
+      t.emplace(ByteToGpt2Utf8()[b], static_cast<char>(b));
+    return t;
+  }();
+  std::string out;
+  for (std::size_t i = 0; i < token.size();) {
+    const auto lead = static_cast<unsigned char>(token[i]);
+    const std::size_t n = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+    const std::string character(token.substr(i, n));
+    const auto it = kInverse.find(character);
+    if (it == kInverse.end())
+      out += character;
+    else
+      out.push_back(it->second);
+    i += n;
+  }
+  return out;
 }
 
 std::string ReadFile(const std::filesystem::path& path) {
@@ -194,6 +218,7 @@ struct Tokenizer::Impl {
   std::unordered_map<std::string, std::uint32_t> vocab;
   std::unordered_map<std::uint64_t, Merge> merges;
   std::array<std::uint32_t, 256> byte_ids{};
+  std::unordered_set<std::uint32_t> special;
   // Added tokens, longest first within one starting byte.
   std::vector<std::pair<std::string, std::uint32_t>> added;
   std::array<bool, 256> added_first{};
@@ -298,6 +323,8 @@ void Tokenizer::Impl::Load(const json::Value& root) {
         Unsupported("added token flags for " + content);
       const auto value = static_cast<std::uint32_t>(id->as_double());
       vocab[content] = value;
+      if (!Unset(item, "special"))
+        special.insert(value);
       added.emplace_back(content, value);
       added_first[static_cast<unsigned char>(content[0])] = true;
     }
@@ -454,6 +481,21 @@ Tokenizer::Tokenizer(const std::filesystem::path& path) : impl_(std::make_unique
 TokenIds Tokenizer::Encode(std::string_view text) const {
   const auto ids = impl_->Encode(text);
   return TokenIds(ids.begin(), ids.end());
+}
+
+std::string Tokenizer::Decode(std::span<const std::int32_t> ids) const {
+  // Only the magic prompt decodes, a few times per request, so the id -> text
+  // direction is looked up here instead of being kept for every process.
+  std::unordered_map<std::uint32_t, std::string> text;
+  for (const auto id : ids)
+    text.emplace(static_cast<std::uint32_t>(id), std::string());
+  for (const auto& [token, id] : impl_->vocab)
+    if (const auto it = text.find(id); it != text.end() && !impl_->special.contains(id))
+      it->second = Gpt2Utf8ToBytes(token);
+  std::string out;
+  for (const auto id : ids)
+    out += text[static_cast<std::uint32_t>(id)];
+  return out;
 }
 
 std::int32_t Tokenizer::TokenId(std::string_view token) const {
