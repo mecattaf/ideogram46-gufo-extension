@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "ideogram46",
   "version": "0.1.2",
-  "api_version": ">= 0.3.122",
+  "api_version": ">= 0.3.154",
   "entry": "ideogram46_register",
   "registration_target": "gufo_ideogram46",
   "depends": [],
@@ -67,6 +67,22 @@
             "assets/*",
             "magic_prompt_lora/*"
           ]
+        },
+        {
+          "role": "magic-prompt",
+          "install": "optional",
+          "entry": "magic_prompt_lora/adapter_config.json",
+          "source": {
+            "hf": "ideogram-ai/Ideogram-4.6-dev",
+            "revision": "3293483fef40536b15b2edbb9696ecb870432493"
+          },
+          "include": [
+            "magic_prompt_lora/adapter_config.json",
+            "magic_prompt_lora/adapter_model.safetensors",
+            "magic_prompt_lora/generation_config.json",
+            "magic_prompt_lora/lm_head.safetensors",
+            "magic_prompt_lora/system_prompts.json"
+          ]
         }
       ]
     }
@@ -92,7 +108,7 @@
       "providers": [
         "ideogram46"
       ],
-      "help": "Expand short text-to-image prompts via magic_prompt_lora/ (two-pass brief -> JSON caption)"
+      "help": "Rewrite plain prompts of generations and edits into JSON captions with the model's magic prompt LoRA; needs the optional magic-prompt files (off by default)"
     }
   ],
   "targets": {
