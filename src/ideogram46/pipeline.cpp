@@ -1,7 +1,8 @@
 // Pipeline (owner WP1, then the integrator, WP8; reference images WP10). One
 // request runs
-//   validate -> tokenize -> text encoder -> [VAE encode of the references] ->
-//   DiT Prepare -> Euler sampler -> VAE decode -> RGBA
+//   validate -> tokenize -> [magic prompt] -> text encoder ->
+//   [VAE encode of the references] -> DiT Prepare -> Euler sampler ->
+//   VAE decode -> RGBA
 // Everything that can reject a request (ValidateRequest, the tokenizer's
 // 2,048-token cap, reference preparation, the schedule, the position ids, a
 // replayed noise file) runs before any device work and throws
@@ -18,6 +19,7 @@
 #include <chrono>
 #include <cstdint>
 #include <mutex>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -29,6 +31,7 @@
 #include "ideogram46/hip/common/observe.hpp"
 #include "ideogram46/hip/common/runtime.hpp"
 #include "ideogram46/hip/dit/dit.hpp"
+#include "ideogram46/hip/encoder/magic_prompt_lora.hpp"
 #include "ideogram46/hip/encoder/text_encoder.hpp"
 #include "ideogram46/hip/vae/vae.hpp"
 #include "ideogram46/hip/vae/vae_host.hpp"
@@ -68,7 +71,13 @@ struct Pipeline::Impl {
         runtime(&weights),
         encoder(runtime),
         dit(runtime, attention),
-        vae(runtime) {}
+        vae(runtime) {
+    // A missing or unsuitable adapter stops the start, not a later request.
+    if (options.magic_prompt) {
+      magic_files.emplace(options.model_root);
+      magic.emplace(runtime, *magic_files, tokenizer);
+    }
+  }
 
   void LoadDit() {
     if (dit.Loaded())
@@ -90,6 +99,21 @@ struct Pipeline::Impl {
     }
   }
 
+  // Token ids of the caption the magic prompt writes for the request.
+  TokenIds ExpandPrompt(const ext::ImageRequest& request,
+                        const ext::CancellationCheck& cancelled) {
+    const auto caption =
+        magic->Expand(request.prompt, request.width, request.height, request.images,
+                      static_cast<std::uint64_t>(request.seed), cancelled);
+    try {
+      return TokenizePrompt(tokenizer, caption, !request.images.empty());
+    } catch (const std::invalid_argument& error) {
+      // The caption is the model's, so this is not the request's fault.
+      throw std::runtime_error(std::string("ideogram46 magic prompt: unusable caption: ") +
+                               error.what());
+    }
+  }
+
   PipelineOptions options;
   hip::AttentionPath attention;
   Weights weights;
@@ -98,6 +122,8 @@ struct Pipeline::Impl {
   hip::TextEncoder encoder;
   hip::Dit dit;
   hip::Vae vae;
+  std::optional<MagicPromptFiles> magic_files;  // with --ideogram46-magic-prompt
+  std::optional<hip::MagicPromptGenerator> magic;
   std::mutex mutex;
   std::atomic<bool> lost{false};
 };
@@ -114,7 +140,8 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
   const bool has_references = !request.images.empty();
   // Without references the template ends with the assistant tag; with them it
   // does not (the reference's _tokenize, add_generation_prompt=not images).
-  const auto ids = TokenizePrompt(impl_->tokenizer, request.prompt, has_references);
+  auto ids = TokenizePrompt(impl_->tokenizer, request.prompt, has_references);
+  const bool expand = impl_->magic && !magic_prompt::IsJsonCaption(request.prompt);
   const int steps = ResolveSteps(request.steps);
   SequenceLayout layout;
   layout.text_tokens = static_cast<int>(ids.size());
@@ -131,13 +158,15 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
   const int n_img = layout.image_tokens();
   const int n_ref = layout.reference_tokens();
   const auto schedule = Schedule(request.width, request.height, steps);
-  const auto positions = PositionIds(layout);
-  const auto rope = DitRopeTables(positions);
+  auto positions = PositionIds(layout);
+  auto rope = DitRopeTables(positions);
   const auto noise_count = static_cast<std::size_t>(n_img) * DitConfig::kInChannels;
   const auto noise = extras.noise_file ? ReadNoiseFile(*extras.noise_file, noise_count)
                                        : TorchRandn(noise_count, request.seed);
 
   StageDump* dump = extras.dump;
+  if (dump && expand)
+    throw std::logic_error("ideogram46: stage dumps are of requests without the magic prompt");
   if (dump) {
     if (dump->Wants("tok.ids"))
       dump->WriteI32("tok.ids", ids, {1, static_cast<std::int64_t>(ids.size())});
@@ -187,6 +216,12 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
   try {
     const auto prompt_start = Clock::now();
     impl_->encoder.Load();
+    if (expand) {
+      ids = impl_->ExpandPrompt(request, cancelled);
+      layout.text_tokens = static_cast<int>(ids.size());
+      positions = PositionIds(layout);
+      rope = DitRopeTables(positions);
+    }
     hip::Matrix z;
     {
       const auto features = impl_->encoder.Encode(ids, cancelled, obs);
@@ -233,7 +268,8 @@ ext::ImageResult Pipeline::Generate(const ext::ImageRequest& request,
     result.image = impl_->vae.Decode(z, layout.grid_h, layout.grid_w, cancelled, obs);
     rt.Synchronize();
     result.metrics.vae_ms = Milliseconds(vae_start);
-    result.metrics.resident_weight_bytes = rt.WeightBytes();
+    result.metrics.resident_weight_bytes =
+        rt.WeightBytes() + (impl_->magic ? impl_->magic->ResidentBytes() : 0);
     z = {};
     // Return the request's activations (2.6 GiB after a 1024x1024 decode,
     // 14 GiB after 2048x2048); the weights stay resident.

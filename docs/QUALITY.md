@@ -521,8 +521,57 @@ checked.
 So a host needs about 37 GiB of GPU-visible memory for requests up to
 1664x928 and about 43 GiB for 2048x2048, plus whatever else shares the GPU.
 
+## Magic prompt
+
+`ideogram46_parity magic-prompt` against the official `Qwen3VlLoraMagicPrompt`
+(`ideogram-oss/ideogram4.6` at `8d4685de`, BF16, torch 2.16.0+rocm10.1,
+transformers 5.23.0, peft) on the same gfx1151, both greedy. One prompt at 1:1
+and one edit of an 800x600 picture:
+
+| Check | Generation | Edit, one reference |
+| --- | --- | --- |
+| Prompt tokens of the first call | 280, identical | 770, identical |
+| Generated tokens before the first difference | 126 | 71 |
+| Official top-2 logit gap at that token | 0.0000 (a tie) | 0.0000 (a tie) |
+| First logits, relative L2 | 0.036 | 0.030 |
+| Prefill layers 0, 17 and 35, relative L2 | 0.002, 0.023, 0.027 | text rows 0.002, 0.008, 0.028 |
+
+The official code rounds its logits to BF16, which makes ties; it takes one
+of the two tokens and the extension, which keeps FP32 logits, the other. From
+there the texts differ in wording. No later token was compared. The served
+requests sample with the official settings, and torch's random numbers are
+not reproduced, so their captions are not those of the official code.
+
+The vision tower on the same picture (800x608 after the processor), relative
+L2 from the official tower in FP32:
+
+| Output | Official BF16 | Extension |
+| --- | ---: | ---: |
+| Deepstack 1 | 0.021 | 0.022 |
+| Deepstack 2 | 0.050 | 0.054 |
+| Deepstack 3 | 0.081 | 0.090 |
+| Embeddings | 0.217 | 0.209 |
+
+Through `gufo serve image` with Gufo 0.46.0:
+
+- Without the option, six requests (four generations at 512x512, 1024x1024
+  and 1664x928, two edits with one and two references) gave files
+  byte-identical to 0.1.2's.
+- With the option, a JSON caption and an edit with a JSON caption gave those
+  same files, also right after expanded requests. A plain prompt with the same
+  seed gave the same file three times, another seed another picture.
+- Expanded: generations at 1024x1024 and 928x1664 and edits with one and two
+  references. The pictures were looked at: each shows what was asked for, and
+  the poster's title is spelled correctly.
+- A client that disconnected 2 s and 8 s into the expansion got its request
+  cancelled within 0.1 s (status 499 in the log), and the next request gave
+  the expected file.
+
 ## Not run
 
+- Magic prompt: more than two references, references above 1024 pixels
+  against the official code (it adds a JPEG step there), and prompts near the
+  token limits.
 - G5 and G9 with fused attention: they do not use the DiT's attention (the
   text encoder has its own causal kernel), so the ladder's numbers stand.
 - Edits other than case D against a reference capture; edits at the edge of
@@ -531,8 +580,8 @@ So a host needs about 37 GiB of GPU-visible memory for requests up to
 - The serve path was compared with the parity driver at 1024x1024 only. The
   task-quality captions were served at 1024x1024, 768x1344 and 1344x768, and
   the benchmarks at 512x512, 1024x1024, 1344x1344, 1664x928 and 928x1664,
-  without a driver image to compare with. Concurrent requests and client
-  cancellation through HTTP were not run.
+  without a driver image to compare with. Concurrent requests through HTTP
+  were not run.
 - End-to-end sizes other than 1024x1024 and 1664x928 with 12 steps
   (2048x2048 ran with 2 steps, for memory only); steps other than 12 against
   the reference.

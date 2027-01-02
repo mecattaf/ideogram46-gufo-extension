@@ -86,6 +86,47 @@
             "sha256": "ddb597247f1b1bf54d91d11303054fa8b05debe74018597b466fd36305d7ceaa"
           }
         ]
+      },
+      "magic-prompt": {
+        "source": {
+          "hf": "ideogram-ai/Ideogram-4.6-dev",
+          "revision": "3293483fef40536b15b2edbb9696ecb870432493"
+        },
+        "include": [
+          "magic_prompt_lora/adapter_config.json",
+          "magic_prompt_lora/adapter_model.safetensors",
+          "magic_prompt_lora/generation_config.json",
+          "magic_prompt_lora/lm_head.safetensors",
+          "magic_prompt_lora/system_prompts.json"
+        ],
+        "exclude": [],
+        "files": [
+          {
+            "path": "magic_prompt_lora/adapter_config.json",
+            "size": 1309,
+            "sha256": "aa5eafb6b5d0b05514ea83b27bd207ead404893c678de8062f3a26e425bfdad1"
+          },
+          {
+            "path": "magic_prompt_lora/adapter_model.safetensors",
+            "size": 1679911936,
+            "sha256": "a73f2f972b45270be668b60a94346869c9f9d57936a8e33961434390faf92f26"
+          },
+          {
+            "path": "magic_prompt_lora/generation_config.json",
+            "size": 241,
+            "sha256": "e91b1b3b4218564247f8e446a130b1ffa5d8a8a998855d25a81d228be3046888"
+          },
+          {
+            "path": "magic_prompt_lora/lm_head.safetensors",
+            "size": 1244659808,
+            "sha256": "5bc71a4e4ba78a9b820717c518cca0af6e94418e1fc018c239f60a8732a3e339"
+          },
+          {
+            "path": "magic_prompt_lora/system_prompts.json",
+            "size": 3589,
+            "sha256": "470b1f690dbc569fe71ac3362267ba0eafbe6030bbde608d097586c0eac8fe71"
+          }
+        ]
       }
     }
   }

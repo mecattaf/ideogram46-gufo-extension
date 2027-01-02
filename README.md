@@ -21,18 +21,20 @@
   the Euler sampler with the model's 12-step schedule, and the VAE decoder
   (and encoder, for references).
   No Python, no conversion: the published safetensors are read as they are.
-- Not in 0.1.2: negative prompts and guidance (the model is
-  guidance-distilled), LoRA adapters, image-to-image with a start image and
-  strength, masks, transparent backgrounds and the magic-prompt LoRA.
-  Requests that ask for them get HTTP 400.
+- Optionally rewrites plain prompts into JSON captions with the model's own
+  magic prompt LoRA ([`--ideogram46-magic-prompt`](#magic-prompt---ideogram46-magic-prompt)).
+- Not available: negative prompts and guidance (the model is
+  guidance-distilled), LoRA adapters of your own, image-to-image with a start
+  image and strength, masks and transparent backgrounds. Requests that ask for
+  them get HTTP 400.
 
 ## Requirements
 
-- Gufo 0.44.0 (extension API 0.3.122) or any later 0.3 revision. After a Gufo
-  upgrade, `gufo extension update` rebuilds the same release. 0.1.2 also
-  compiles and loads on Gufo 0.46.0 (API 0.3.154); the measurements are from
-  0.44.0. It uses two experimental SDK headers, which Gufo may change without
-  notice (`experimental/weight_upload.hpp` for staged weight upload and
+- Gufo 0.46.0 (extension API 0.3.154) or any later 0.3 revision; 0.2.0 was
+  built, tested and measured with 0.46.0. Gufo 0.44 and 0.45 cannot read the
+  optional part of the model recipe: use 0.1.2 there. The extension uses two
+  experimental SDK headers, which Gufo may change without notice
+  (`experimental/weight_upload.hpp` for staged weight upload and
   `experimental/state_memory.hpp` for the free-memory query); a release
   follows only if such a change breaks the build.
 - Linux on AMD gfx1151 (Radeon 8060S, Strix Halo) with ROCm HIP. The kernels
@@ -64,15 +66,17 @@ own account, then fetch revision `3293483fef40536b15b2edbb9696ecb870432493`:
 gufo model install ideogram-4.6-dev
 
 # Or with any Hugging Face client; the extension reads model_index.json,
-# tokenizer/, text_encoder/, transformer/ and vae/ (about 35 GB) and opens
-# nothing under scheduler/, assets/ or magic_prompt_lora/:
+# tokenizer/, text_encoder/, transformer/ and vae/ (about 35 GB), opens
+# nothing under scheduler/ or assets/, and reads magic_prompt_lora/ only with
+# --ideogram46-magic-prompt:
 hf download ideogram-ai/Ideogram-4.6-dev \
   --revision 3293483fef40536b15b2edbb9696ecb870432493 --local-dir ./Ideogram-4.6-dev
 ```
 
 `models.lock.json` was written from a local copy of that revision (sizes and
-SHA-256 of all 13 files; the large files match Hugging Face's LFS hashes). We
-have not run `gufo model install` against the gated repository.
+SHA-256 of all 18 files; the large files match Hugging Face's LFS hashes).
+`gufo model install` was run, with and without `--component magic-prompt`,
+against a local server with those files, not against the gated repository.
 
 The weights are under the **Ideogram 4.6 Non-Commercial licence**
 (`ideogram-4-6-non-commercial`): non-commercial use, or commercial use while
@@ -146,8 +150,57 @@ and so on, in upload order (see the prompting guide's section on reference
 images; `tests/fixtures/prompts.json` case D is an example).
 
 The extension does not check the caption against the schema (the official
-pipeline's `CaptionVerifier` does) and does not run the magic-prompt LoRA
-that turns a short prompt into a caption.
+pipeline's `CaptionVerifier` does).
+
+### Magic prompt (`--ideogram46-magic-prompt`)
+
+With this option the server rewrites plain prompts into JSON captions before
+the image is made, with the magic prompt LoRA that Ideogram ships next to the
+model. It is off by default. A prompt whose first character (after white
+space) is `{` counts as a caption and is used as it is.
+
+The option needs five more files (2.9 GB), which Gufo installs as an optional
+part of the model:
+
+```sh
+gufo model install ideogram-4.6-dev --component magic-prompt
+gufo serve image --model ideogram-4.6-dev --ideogram46-magic-prompt
+```
+
+With `hf download` they are `adapter_config.json`, `adapter_model.safetensors`,
+`generation_config.json`, `lm_head.safetensors` and `system_prompts.json` in
+`magic_prompt_lora/`, inside the model directory. If one is missing or does not
+fit, the server stops at the start and says why.
+
+- **Generations** take two calls of the text encoder, as Ideogram's code does:
+  a short brief, then the caption. Bounding boxes and the aspect ratio are
+  dropped from the caption, also as in Ideogram's code.
+- **Edits** take one call, which also sees the reference images through the
+  vision tower (at most 1024 pixels on the longest side).
+- The request's `seed` also seeds the text, so a repeated request gives the
+  same caption and the same image. Another seed gives another caption.
+- The text encoder's weights are not changed: the LoRA is added to the output
+  of each layer. Requests with a JSON caption give the same images as without
+  the option.
+- If the model's answer is not usable (no valid JSON, no end within 4,096
+  tokens, or a caption over 2,048 tokens), the request fails with an error. It
+  is never made from the plain prompt instead. Try another seed.
+- An edit prompt must not contain the text `<|image_pad|>` or
+  `<|video_pad|>` (HTTP 400).
+
+One difference from Ideogram's code: it stores a reference larger than 1024
+pixels as JPEG once before the model reads it, and this extension does not.
+
+Measured on a Radeon 8060S at 12 steps, later requests of a process: the
+expansion takes 85 to 103 s for a generation (two answers, about 90 ms per
+token), 29 s for an edit with one reference and 37 s with two. A generation
+at 1024x1024 then takes about 125 s in all and an edit about 75 s. The LoRA
+adds 2.6 GiB of resident weights, and 1.4 GiB more from the first edit on.
+Peak GPU-visible memory was 38.3 GiB for generations up to 928x1664 and
+41.9 GiB for an edit with two references. [docs/QUALITY.md](docs/QUALITY.md#magic-prompt)
+has the comparison with Ideogram's code.
+
+The feature was written by [starnix74](https://github.com/starnix74).
 
 ## Request settings
 
@@ -167,6 +220,7 @@ The output is a PNG; the same request, seed and build give the same bytes.
 
 | Option | Values |
 | --- | --- |
+| `--ideogram46-magic-prompt` | Off by default. Rewrites plain prompts into JSON captions (above). |
 | `--ideogram46-attention` | `auto` (default: the fused head_dim-256 kernel), `generic` (GEMM and softmax, slower) or `fused`. |
 
 `generic` is kept as a fallback and for comparison; both paths meet the same
@@ -241,13 +295,13 @@ correctly.
 - Edit parity was checked on one case (one 1024x1024 reference, 1024x1024
   output); several references and other sizes ran without a reference
   capture to compare with.
-- No magic prompt: short prompts are used as they are. Ideogram recommends
-  JSON captions.
+- Without `--ideogram46-magic-prompt`, short prompts are used as they are.
+  Ideogram recommends JSON captions.
 - Sizes above 2048 per side, and sizes that are multiples of 16 but not 32
   (Gufo's size grid), are not available.
 - Seeds do not reproduce the official pipeline's GPU-generator images.
 - Only gfx1151 has been run. gfx1150, other GPUs and Windows have not.
-- `gufo model install` has not been run against the gated repository.
+- `gufo model install` has not been run against the gated repository itself.
 - Image quality has been checked against the reference at 1024x1024 and
   1664x928 with 12 steps. The task-quality captions also ran at 768x1344 and
   1344x768 (text read, no reference); other sizes and step counts were run

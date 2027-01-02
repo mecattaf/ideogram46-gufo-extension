@@ -8,6 +8,8 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <span>
+#include <string>
 #include <string_view>
 
 #include "ideogram46/host/types.hpp"
@@ -26,6 +28,10 @@ public:
   TokenIds Encode(std::string_view text) const;
   /// Id of a vocabulary or added token; throws std::out_of_range if absent.
   std::int32_t TokenId(std::string_view token) const;
+  /// The bytes the ids stand for, as HF decode(skip_special_tokens=True):
+  /// special tokens are left out, and ids without a token are ignored. The
+  /// result can end inside a UTF-8 sequence when `ids` does.
+  std::string Decode(std::span<const std::int32_t> ids) const;
 
 private:
   struct Impl;

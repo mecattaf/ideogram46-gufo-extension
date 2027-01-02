@@ -39,6 +39,11 @@ PipelineOptions ParseOptions(const ext::ImageRunnerOptions& options) {
     if (const auto* value = std::get_if<std::string>(&it->second); value && !value->empty())
       result.attention = *value;
   }
+  if (const auto it = options.options.find("--ideogram46-magic-prompt");
+      it != options.options.end()) {
+    if (const auto* value = std::get_if<bool>(&it->second))
+      result.magic_prompt = *value;
+  }
   // Fails early on an unknown or unavailable path.
   (void)hip::ResolveAttentionPath(result.attention, DitConfig::kHeadDim);
   return result;

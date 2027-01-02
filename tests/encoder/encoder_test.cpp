@@ -27,6 +27,7 @@
 
 #include "ideogram46/config.hpp"
 #include "ideogram46/hip/common/memory.hpp"
+#include "ideogram46/hip/encoder/magic_prompt_lora.hpp"
 #include "ideogram46/hip/encoder/text_encoder.hpp"
 #include "ideogram46/hip/encoder/text_ops.hpp"
 #include "ideogram46/loader/weights.hpp"
@@ -342,6 +343,81 @@ IDEOGRAM46_CASE(encoder, rope_table) {
   CHECK(worst <= 1.0);
   CHECK_EQ(c[0], 1.0F);
   CHECK_EQ(s[0], 0.0F);
+}
+
+IDEOGRAM46_CASE(encoder, mrope_table) {
+  // Interleaved sections 24, 20, 20: t at 0, 3, ..., 57 and 60..63, h at
+  // 1, 4, ..., 58 and w at 2, 5, ..., 59.
+  const std::vector<Position3> positions{{3, 50, 700}};
+  const auto c = hip::text::RopeTableHost(positions, TextConfig::kRopeTheta, false);
+  CHECK_EQ(c.size(), 64U);
+  int per_axis[3] = {0, 0, 0};
+  for (int i = 0; i < 64; ++i) {
+    const int axis = i >= 60 ? 0 : i % 3;
+    ++per_axis[axis];
+    CHECK_NEAR(c[static_cast<std::size_t>(i)],
+               std::cos(positions[0][static_cast<std::size_t>(axis)] *
+                        InvFreq(i, TextConfig::kRopeTheta)),
+               5e-3);
+  }
+  CHECK_EQ(per_axis[0], 24);
+  CHECK_EQ(per_axis[1], 20);
+  CHECK_EQ(per_axis[2], 20);
+}
+
+IDEOGRAM46_CASE(encoder, lora_delta) {
+  RequireDevice();
+  std::mt19937 rng(11);
+  hip::Runtime rt(nullptr);
+  const int in = 256, out = 384, rank = 8;
+  for (const int rows : {1, 70}) {
+    const auto x = RandomBf16(static_cast<std::size_t>(rows) * in, rng, 1.0F);
+    const auto base = RandomBf16(static_cast<std::size_t>(rows) * out, rng, 2.0F);
+    const auto a = RandomBf16(static_cast<std::size_t>(rank) * in, rng, 0.1F);
+    const auto b = RandomBf16(static_cast<std::size_t>(out) * rank, rng, 0.1F);
+    hip::Matrix y = rt.Upload(base, rows, out);
+    hip::AddLora(rt, rt.UploadF32(x, rows, in),
+                 {rt.UploadF32(a, rank, in), rt.UploadF32(b, out, rank)}, 0.25F, y);
+    const auto got = rt.Download(y);
+    std::vector<double> want(got.size());
+    for (int r = 0; r < rows; ++r)
+      for (int o = 0; o < out; ++o) {
+        double sum = 0;
+        for (int k = 0; k < rank; ++k) {
+          double ax = 0;
+          for (int i = 0; i < in; ++i)
+            ax += static_cast<double>(a[k * in + i]) * x[r * in + i];
+          sum += ax * b[o * rank + k];
+        }
+        want[r * out + o] = base[r * out + o] + 0.25 * sum;
+      }
+    CHECK(RelL2(got, want) <= 4e-3);
+  }
+}
+
+IDEOGRAM46_CASE(encoder, gated_product) {
+  RequireDevice();
+  std::mt19937 rng(12);
+  hip::Runtime rt(nullptr);
+  const auto gate = RandomBf16(3 * 300, rng, 2.0F);
+  const auto up = RandomBf16(3 * 300, rng, 2.0F);
+  const auto got =
+      rt.Download(hip::GatedProduct(rt, rt.Upload(gate, 3, 300), rt.Upload(up, 3, 300)));
+  std::vector<double> want(got.size());
+  for (std::size_t i = 0; i < want.size(); ++i)
+    want[i] = gate[i] / (1.0 + std::exp(-static_cast<double>(gate[i]))) * up[i];
+  CHECK(RelL2(got, want) <= 6e-3);
+}
+
+IDEOGRAM46_CASE(encoder, sample_token) {
+  const std::vector<float> logits{0.0F, 3.0F, 1.0F, 3.0F, 2.0F};
+  CHECK_EQ(hip::SampleToken(logits, {}, 0.9), 1);  // greedy, the first of equals
+  SamplingConfig config{1.0F, 3, 1.0F, {}};        // keeps 1, 3 and 4
+  CHECK_EQ(hip::SampleToken(logits, config, 0.0), 1);
+  CHECK_EQ(hip::SampleToken(logits, config, 0.5), 3);
+  CHECK_EQ(hip::SampleToken(logits, config, 0.999999), 4);
+  config.top_p = 0.4F;  // the first token alone has 0.422
+  CHECK_EQ(hip::SampleToken(logits, config, 0.999999), 1);
 }
 
 IDEOGRAM46_CASE(encoder, qk_norm_rope) {

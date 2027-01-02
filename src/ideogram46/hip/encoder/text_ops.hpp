@@ -9,9 +9,11 @@
 //              angle = inv_freq * p) and rounded to BF16, rotate-half layout.
 #pragma once
 
+#include <span>
 #include <vector>
 
 #include "ideogram46/hip/common/runtime.hpp"
+#include "ideogram46/host/types.hpp"
 
 namespace gufo::models::ideogram46::hip::text {
 
@@ -28,6 +30,11 @@ struct RopeTables {
 /// [rows, 64]; `sine` picks sin over cos.
 std::vector<float> RopeTableHost(int rows, double theta, bool sine);
 RopeTables MakeRopeTables(Runtime& rt, int rows, double theta);
+/// The same for interleaved MRoPE positions (sections 24, 20, 20): frequency i
+/// rotates by h for i = 1, 4, ..., 58, by w for i = 2, 5, ..., 59 and by t
+/// otherwise (transformers, Qwen3VLTextRotaryEmbedding.apply_interleaved_mrope).
+std::vector<float> RopeTableHost(std::span<const Position3> positions, double theta, bool sine);
+RopeTables MakeRopeTables(Runtime& rt, std::span<const Position3> positions, double theta);
 
 /// q_norm/k_norm + RoPE on token-major x [rows, heads * 128], written
 /// head-major to out_hm [heads * rows, 128] (the layout of Runtime::Attention).

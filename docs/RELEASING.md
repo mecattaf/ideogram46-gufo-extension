@@ -8,8 +8,9 @@ measured. A skipped test is not a pass.
 
 - Gufo revision and extension API: `gufo --version` and
   `gufo diagnose --section extensions --json` (`extensionApiVersion`). The
-  manifest's `api_version` is a floor, `>= 0.3.122`, with no upper bound:
-  a Gufo update needs no new version of this extension. The code includes two
+  manifest's `api_version` is a floor, `>= 0.3.154` (Gufo 0.46.0, the first
+  release that reads an optional model component without an option), with no
+  upper bound: a Gufo update needs no new version of this extension. The code includes two
   experimental SDK headers (`experimental/weight_upload.hpp`,
   `state_memory.hpp`), which carry no compatibility promise, so a new version
   is needed only when a Gufo change to them breaks the build.
@@ -25,8 +26,9 @@ measured. A skipped test is not a pass.
 
 Gufo's `tools/models/lock.py <dir>` writes the lock from the Hugging Face API
 and needs a token for this gated repository. 0.1.0's lock was written from a
-local copy of the pinned revision instead: the same schema (`schema 1`, one
-`weights` component with the manifest's `source`, `include` and `exclude`),
+local copy of the pinned revision instead, and 0.2.0's `magic-prompt` entry
+too: the same schema (`schema 1`, one entry per component with the manifest's
+`source`, `include` and `exclude`),
 the size of every selected file from the copy, SHA-256 computed on the copy
 for the small files and the large safetensors checked against Hugging Face's
 LFS hashes. `python3 <gufo>/tools/models/lock.py --check <dir>` (offline)
@@ -37,7 +39,7 @@ must pass after any manifest change.
 1. Build the module: `gufo extension install <checkout> --yes` into an empty
    store; `gufo diagnose --section extensions` shows `ideogram46` available.
 2. In-tree build and CPU tests: `ctest -L cpu -R '^ideogram46\.'`, with
-   `GUFO_IDEOGRAM46_MODEL` pointing at the weights (37 pass; `host.rope_full`
+   `GUFO_IDEOGRAM46_MODEL` pointing at the weights (48 pass; `host.rope_full`
    runs only with the full MRoPE tables from `tools/reference/host_twin.py`).
 3. GPU stage gates with the parity driver against a reference capture
    (`tools/reference/capture.py`, then `tools/compare_stages.py`): G5
